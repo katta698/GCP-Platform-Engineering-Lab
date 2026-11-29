@@ -57,3 +57,25 @@ proves only that the flag is set.
   subject.
 - The security policy in the console. A rule list is a screenshot of config;
   slot 02 is the same information as behaviour.
+
+---
+
+## Addendum, written at the deploy — the backend changed, the slots did not
+
+Everything above was written before any Terraform, and names Cloud Run as the
+backend. The build could not use it: a serverless NEG needs `allUsers` as an
+invoker, and Week 03's `iam.allowedPolicyMemberDomains` refuses that binding
+org-wide. With the service requiring authentication both paths return 403 and
+the measurement cannot distinguish them.
+
+The backend became a one-instance managed instance group. Read the slots with
+these two substitutions:
+
+| Plan says | Built as |
+| --- | --- |
+| "the Cloud Run URL" (slot 03) | the backend VM's own external IP |
+| "ingress restricted" (slot 05) | the firewall rule narrowed to `130.211.0.0/22` and `35.191.0.0/16` |
+
+The claim each slot checks is unchanged: the same request, through the load
+balancer and around it, before and after one setting closes the second door.
+Slot 04's answer came back "no" and the slot is kept — see `UNUSED.txt`.

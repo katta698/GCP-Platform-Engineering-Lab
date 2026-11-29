@@ -8,10 +8,28 @@ was written. Checked 2026-11-28.
 | Application Load Balancer (global external) | https://docs.cloud.google.com/load-balancing/docs/application-load-balancer | 2026-11-28 | current, and the recommended mode. The CLASSIC mode is the one being moved away from: Google "recommend that you migrate your existing EXTERNAL resources to EXTERNAL_MANAGED". This week uses EXTERNAL_MANAGED from the start |
 | Cloud Armor | https://docs.cloud.google.com/armor/docs/release-notes | 2026-11-28 | current and actively developed - releases in Oct and Nov 2026 added ASN match conditions and request-body inspection. The tier formerly called Managed Protection Plus is now Cloud Armor Enterprise; a tier rename, not a deprecation |
 | Cloud CDN | https://docs.cloud.google.com/load-balancing/docs/application-load-balancer | 2026-11-28 | current, enabled as a flag on a backend service. No deprecation notice |
-| Cloud Run | https://docs.cloud.google.com/run/docs/release-notes | 2026-11-28 | current. Used here only as a backend for the load balancer; Week 28 is the Cloud Run week |
+| Cloud Run | https://docs.cloud.google.com/run/docs/release-notes | 2026-11-28 | current. Planned as the backend and **not deployed** - see below; Week 28 is the Cloud Run week |
+| Compute Engine (MIG, instance template, health check, firewall rule) | https://docs.cloud.google.com/compute/docs/deprecations | 2026-11-29 | current. The deprecation schedule covers GPU accelerators, CSEKs, the usage report, the container startup agent, serial console features, OS Login POSIX groups, disk throttling metrics, legacy API methods and activity logs. Nothing this week uses appears on it. Checked on the build day, after the backend changed |
 | Cloud Load Balancing pricing | https://cloud.google.com/load-balancing/pricing-announce | 2026-11-28 | the only pricing-change announcement on file is the outbound data processing charge effective 2022-10-01, long in effect. Nothing upcoming |
 
 ## What the pages settled that shapes the week
+
+**The backend is Compute Engine, not Cloud Run.** A serverless NEG needs
+`allUsers` as a Cloud Run invoker so the load balancer's requests are served,
+and Week 03's `iam.allowedPolicyMemberDomains` refuses that binding org-wide.
+The Cloud Run rows above are kept because they were the basis for the design;
+the Compute Engine row was checked the day the backend changed.
+
+**Legacy health checks are not deprecated, and that is the trap.** Checked
+2026-11-29 on the health-check concepts page: legacy `httpHealthChecks` are
+"not recommended but are sometimes supported" for external Application Load
+Balancers with instance-group backends - which is exactly this week's shape,
+so a legacy check would have worked and quietly locked the design in. "Only
+target pool-based regional external passthrough Network Load Balancers require
+legacy health checks. For all other products, you'll use regular health
+checks", and "you cannot convert a legacy health check to a health check".
+This week uses `google_compute_health_check`.
+
 
 **The classic/global distinction is a live migration, not history.** Both modes
 exist today and differ by `load_balancing_scheme`: `EXTERNAL` is classic,

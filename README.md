@@ -167,8 +167,8 @@ remains here is everything that needs a VPC to already exist.
 | Week | Project | Key services | Status |
 |------|---------|--------------|--------|
 | [Week 13](./week-13-hybrid-connectivity) | HA VPN and BGP between two VPCs | HA VPN, Cloud Router, BGP | ✅ Complete |
-| [Week 14](./week-14-private-service-connect) | Private access to Google APIs for a workload with no internet route | Private Service Connect endpoints, Private Google Access | 🔨 In progress |
-| [Week 15](./week-15-global-load-balancing) | A WAF in front of a service that is also reachable directly | Global external ALB, Cloud Armor, Cloud CDN, Cloud Run | 🔨 In progress |
+| [Week 14](./week-14-private-service-connect) | Private access to Google APIs for a workload with no internet route | Private Service Connect endpoints, Private Google Access | ✅ Complete |
+| [Week 15](./week-15-global-load-balancing) | A WAF in front of a service that is also reachable directly | Global external ALB, Cloud Armor, Cloud CDN, Compute Engine MIG | 🔨 In progress |
 | Week 16 | Cloud NAT and egress control | Cloud NAT, Secure Web Proxy | 📅 Planned |
 | Week 17 | Cloud DNS: private and split-horizon | Cloud DNS, peering, forwarding | 📅 Planned |
 | Week 18 | Network observability | VPC Flow Logs, Network Intelligence Center, Cloud Network Insights | 📅 Planned |
@@ -660,6 +660,24 @@ Every week is built from Google Cloud's own primitives rather than translated
 from another cloud service-by-service. Where a week finds something the
 documentation does not say, or says wrongly, that goes in the write-up with the
 evidence attached.
+
+## Week 14 — Private access to Google APIs, with no internet route
+
+**The story:** Give a workload with no external IP a supported path to Google APIs, then delete the internet route and show which of the two mechanisms notices.
+
+**What it builds:**
+- Its own VPC and a subnet with `private_ip_google_access = true`
+- A Private Service Connect endpoint for `all-apis`, on an address outside every subnet range
+- One e2-micro probe with no external IP and no NAT
+
+**Resources:** 6 | **Blog:** https://jayanthkatta.com/blog/week-14-private-service-connect/
+
+**Key lessons:**
+- **Private Google Access is not private networking.** It routes to Google's public VIPs, `199.36.153.8/30`, out through the default internet gateway. Deleting that one route took it from 401 to 000; the PSC endpoint stayed at 401 because `10.99.0.2` never left the VPC.
+- A PSC-to-Google-APIs forwarding rule name takes lowercase letters and digits only, 1–20 characters. `psc-apis` is rejected; `pscapis` is fine.
+- A PSC endpoint is reachable from on-premises over Cloud VPN or Interconnect and is **not** reachable through VPC Network Peering. That difference, not the $0.01/hr, is usually what decides between them.
+- Recreating the default route by hand blocks `terraform destroy` — Google created it with the network, so Terraform never owned it.
+- Measured cost **$0.01**, read from the billing export the day after. The same export returned two different figures 40 minutes apart on deploy day.
 
 - **Blog:** https://jayanthkatta.com
 - **AWS lab:** https://github.com/katta698/AWS-Platform-Engineering-Lab

@@ -365,10 +365,42 @@ def week_14():
                "breaks the second path and leaves the first working.")
 
 
+def week_15():
+    a = Arch("A WAF guards one door. The backend has two.",
+             subtitle="Cloud Armor sees traffic that arrives through the load balancer — and nothing else",
+             eyebrow=EYE % "15", w=W, h=600)
+    a.zone("gc", 40, 96, 880, 350, "Google Cloud", kind="cloud")
+    a.node("armor", 230, 175, "cloud_armor.svg", "Cloud Armor", "deny(403) on SQLi")
+    a.node("lb", 450, 175, "cloud_load_balancing.svg", "global external ALB", "one global address")
+    a.zone("vpc", 620, 140, 276, 270, "hub VPC", kind="vpc")
+    a.node("fw", 758, 200, "cloud_firewall_rules.svg", "firewall rule", "0.0.0.0/0 on :80")
+    a.node("vm", 758, 340, "compute_engine.svg", "backend VM", "its own external IP")
+    a.flow("armor", "lb", step=1)
+    a.flow("lb", "fw", step=2)
+    a.flow("fw", "vm", step=3)
+    a.node("direct", 230, 340, "cloud_apis.svg", "anyone", "who knows the address")
+    a.flow("direct", "vm", step=4)
+    a.note(40, 492, [
+        "1-3 Through the load balancer: Cloud Armor matches the request first, so an attack is refused with 403 and",
+        "     ordinary traffic reaches the VM with 200. This is the path everyone draws.",
+        "4   Straight to the VM's own address: the same attack is served, 200. Cloud Armor is attached to the BACKEND",
+        "     SERVICE, so it never sees this request. The WAF is not weak here - it is not in the path.",
+        "Narrowing the firewall to 130.211.0.0/22 and 35.191.0.0/16 closes path 4 and leaves 1-3 untouched.",
+    ])
+    return a, ("A global external Application Load Balancer with a Cloud Armor "
+               "policy in front of a backend VM in a VPC. Requests through the "
+               "load balancer are evaluated by Cloud Armor, which refuses an "
+               "attack with 403. The same attack sent directly to the backend "
+               "VM's own external address is served with 200, because Cloud "
+               "Armor is attached to the backend service and never sees it. "
+               "Narrowing the firewall rule to Google's load balancer ranges "
+               "closes that second path.")
+
+
 WEEKS = {"01": week_01, "02": week_02, "03": week_03, "04": week_04,
          "05": week_05, "06": week_06, "07": week_07, "08": week_08,
          "09": week_09, "10": week_10, "11": week_11, "12": week_12,
-         "13": week_13, "14": week_14}
+         "13": week_13, "14": week_14, "15": week_15}
 
 if __name__ == "__main__":
     for n in (sys.argv[1:] or sorted(WEEKS)):
