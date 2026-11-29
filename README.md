@@ -168,7 +168,7 @@ remains here is everything that needs a VPC to already exist.
 |------|---------|--------------|--------|
 | [Week 13](./week-13-hybrid-connectivity) | HA VPN and BGP between two VPCs | HA VPN, Cloud Router, BGP | ✅ Complete |
 | [Week 14](./week-14-private-service-connect) | Private access to Google APIs for a workload with no internet route | Private Service Connect endpoints, Private Google Access | ✅ Complete |
-| [Week 15](./week-15-global-load-balancing) | A WAF in front of a service that is also reachable directly | Global external ALB, Cloud Armor, Cloud CDN, Compute Engine MIG | 🔨 In progress |
+| [Week 15](./week-15-global-load-balancing) | A WAF in front of a service that is also reachable directly | Global external ALB, Cloud Armor, Cloud CDN, Compute Engine MIG | ✅ Complete |
 | Week 16 | Cloud NAT and egress control | Cloud NAT, Secure Web Proxy | 📅 Planned |
 | Week 17 | Cloud DNS: private and split-horizon | Cloud DNS, peering, forwarding | 📅 Planned |
 | Week 18 | Network observability | VPC Flow Logs, Network Intelligence Center, Cloud Network Insights | 📅 Planned |
@@ -678,6 +678,25 @@ evidence attached.
 - A PSC endpoint is reachable from on-premises over Cloud VPN or Interconnect and is **not** reachable through VPC Network Peering. That difference, not the $0.01/hr, is usually what decides between them.
 - Recreating the default route by hand blocks `terraform destroy` — Google created it with the network, so Terraform never owned it.
 - Measured cost **$0.01**, read from the billing export the day after. The same export returned two different figures 40 minutes apart on deploy day.
+
+## Week 15 — A WAF guards one door; the backend has two
+
+**The story:** Put a global load balancer, a Cloud Armor policy and Cloud CDN in front of a service, then send the same request around the load balancer and see what the WAF was worth.
+
+**What it builds:**
+- A Cloud Armor policy, one preconfigured SQLi rule at `deny(403)`
+- A global external Application Load Balancer — forwarding rule, target proxy, URL map, backend service, one anycast address
+- A one-instance managed instance group that keeps its own external IP on purpose
+- A firewall rule, which is the measurement's only variable
+
+**Resources:** 11 | **Blog:** https://jayanthkatta.com/blog/week-15-global-load-balancing/
+
+**Key lessons:**
+- **Cloud Armor is attached to a backend SERVICE, so it guards a path and not a resource.** The same request came back 403 through the load balancer and 200 at the backend's own address, in the same second. Narrowing the firewall to `130.211.0.0/22` and `35.191.0.0/16` closed the direct path (000) and left both load-balanced paths untouched.
+- **An org policy refused the vendor's reference architecture, and the quiet failure was the dangerous one.** A serverless NEG needs `allUsers`, which `iam.allowedPolicyMemberDomains` blocks. Leaving the service authenticated would have made both paths return 403 — every check green, nothing measured.
+- **Cloud CDN enabled is not content cached.** `CACHE_ALL_STATIC` does not cache `text/html`, and only the response headers say so.
+- Cloud Armor cannot attach to a backend bucket — "only edge security policies can be applied to backend buckets", and edge policies have no preconfigured WAF rulesets.
+- Legacy health checks are **not** deprecated and would have worked here, which is the trap: they cannot be converted later.
 
 - **Blog:** https://jayanthkatta.com
 - **AWS lab:** https://github.com/katta698/AWS-Platform-Engineering-Lab
