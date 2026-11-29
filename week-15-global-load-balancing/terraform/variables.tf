@@ -1,22 +1,28 @@
 variable "project_id" {
-  description = "Project that holds the load balancer, the Cloud Armor policy and the Cloud Run backend."
+  description = "Project that holds the load balancer, the Cloud Armor policy and the backend."
   type        = string
 }
 
 variable "region" {
-  description = "Region for the Cloud Run service and its serverless NEG. The load balancer itself is global."
+  description = "Region for the instance group. The load balancer itself is global."
   type        = string
   default     = "us-central1"
 }
 
-variable "container_image" {
-  description = "Backend image. Google's public hello container keeps the week about the load balancer rather than about building something to put behind it."
+variable "network" {
+  description = "VPC for the backend VM. Week 04's hub network."
   type        = string
-  default     = "us-docker.pkg.dev/cloudrun/container/hello"
+  default     = "hub"
 }
 
-variable "cloud_run_ingress" {
-  description = "Starts as INGRESS_TRAFFIC_ALL so the bypass can be demonstrated. scripts/close-bypass.sh flips it to INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER and back; that one setting is the week's finding."
+variable "subnetwork" {
+  description = "Subnet for the backend VM."
   type        = string
-  default     = "INGRESS_TRAFFIC_ALL"
+  default     = "dev-us-central1"
+}
+
+variable "http_source_ranges" {
+  description = "Who may reach port 80 on the backend directly. Open at first so the bypass can be measured; close-bypass.sh narrows it to Google's load balancer and health check ranges, 130.211.0.0/22 and 35.191.0.0/16, and puts it back."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
 }

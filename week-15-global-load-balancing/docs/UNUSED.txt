@@ -1,0 +1,13 @@
+Week 15 — figure slots not in the post, and why.
+
+PENDING — cannot be captured yet.
+
+  06-cost.png
+      The cost slot. Exempt from the pre-destroy check by design: charges do
+      not post until roughly a day after teardown.
+
+Nothing is retired. Slot 04 was declared as "a repeated request served from
+Cloud CDN" and shows the opposite - the cache is enabled and serving nothing,
+because CACHE_ALL_STATIC does not cache text/html. The slot is KEPT rather
+than retired: the stated check was "the cache is on and measurable, not
+asserted", and that is exactly what it measured. The answer was no.

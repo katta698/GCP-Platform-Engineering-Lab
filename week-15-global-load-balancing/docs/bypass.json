@@ -1,0 +1,9 @@
+{
+  "load_balancer": "http://34.54.150.107",
+  "backend_address": "http://34.135.204.50",
+  "request": "/?id=1%27%20OR%20%271%27%3D%271",
+  "firewall_rule": "wk15-allow-http",
+  "open":     { "lb_attack": "403", "lb_normal": "200", "direct": "200" },
+  "narrowed": { "lb_attack": "403", "lb_normal": "200", "direct": "000" },
+  "reopened": { "lb_attack": "403", "lb_normal": "200", "direct": "200" }
+}

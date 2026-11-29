@@ -1,0 +1,17 @@
+[14:47:12] load balancer: http://34.54.150.107
+[14:47:12] backend's own address: http://34.135.204.50
+[14:47:12] stage 1: firewall open to the world
+[14:47:13] open: LB+attack -> 403   LB normal -> 200   direct -> 200
+[14:47:13] stage 2: narrowing wk15-allow-http to Google's load balancer ranges
+[14:48:05] closed: LB+attack -> 403   LB normal -> 200   direct -> 000
+[14:48:10] restoring wk15-allow-http to 0.0.0.0/0
+[14:48:19] restored
+[14:48:45] reopened: LB+attack -> 403   LB normal -> 200   direct -> 200
+
+RESULT: with the firewall open, the same request was refused at the load
+  balancer (403) and served by the backend's own address (200).
+  The WAF guarded one of two doors. Narrowing the firewall to Google's
+  load balancer ranges left the load-balanced paths unchanged
+  (attack 403, normal 200) and closed the direct one (000).
+  One rule, and the protection became unavoidable.
+[14:48:45] written to docs/bypass.json

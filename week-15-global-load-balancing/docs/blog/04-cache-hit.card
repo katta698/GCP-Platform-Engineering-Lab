@@ -1,0 +1,21 @@
+title:    Cloud CDN is on, and is caching nothing
+subtitle: Enabling the cache is not the same as your content being cacheable
+width:    980
+---
+$ curl -sI http://LB_IP/     # twice, same URL
+  HTTP/1.1 200 OK
+  content-type: text/html
+  via: 1.1 google
+
+# No age header. No cache-control. Two identical requests, both served from
+# the backend.
+#
+# This is correct, not broken. CACHE_ALL_STATIC caches CSS, JavaScript,
+# fonts, images, video, audio and PDF. Google's documentation is explicit:
+# "Other content types, such as HTML (text/html) and JSON
+# (application/json), are not cached by default for successful responses."
+#
+# The backend serves text/html with no Cache-Control, so nothing here is
+# eligible. enable_cdn = true in Terraform tells you the feature is on. The
+# response headers tell you whether anything is actually being cached, and
+# they are the only place that answer exists.

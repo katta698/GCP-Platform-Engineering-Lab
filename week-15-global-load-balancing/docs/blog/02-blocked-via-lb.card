@@ -1,0 +1,18 @@
+title:    The WAF blocks the attack at the load balancer
+subtitle: Cloud Armor is attached to the backend service, so it sees traffic that arrives through the front door
+width:    980
+---
+open: LB+attack -> 403   LB normal -> 200   direct -> 200
+
+# Read the three numbers as one sentence.
+#
+#   LB+attack  403  Cloud Armor matched a preconfigured SQL-injection
+#                   signature and refused the request at the edge.
+#   LB normal  200  Ordinary traffic is unaffected - the rule is not a
+#                   blanket deny, which is what makes the 403 meaningful.
+#   direct     200  The SAME attack, sent to the backend's own external
+#                   address, was served.
+#
+# Nothing is broken here. Cloud Armor is doing exactly what it is attached
+# to do. It is attached to the backend SERVICE, which is reached through the
+# load balancer - and the VM has an address of its own.

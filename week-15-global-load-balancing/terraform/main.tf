@@ -2,15 +2,25 @@
  * Week 15 - A global external Application Load Balancer with Cloud CDN and a
  * Cloud Armor policy in front of a serverless backend.
  *
- * The backend is Cloud Run rather than a VM or a bucket, for two reasons that
- * are not convenience:
+ * The backend is a one-instance managed instance group, and that was the
+ * SECOND choice. The first was Cloud Run behind a serverless NEG, which needs
+ * `allUsers` as an invoker so the load balancer's requests are served. This
+ * organization enforces iam.allowedPolicyMemberDomains from Week 03, and it
+ * refuses that binding:
  *
- *   - Cloud Armor attaches to backend SERVICES. "Only edge security policies
- *     can be applied to backend buckets", and an edge policy cannot use the
- *     preconfigured WAF rulesets this week relies on. A bucket backend is the
- *     cheapest design and cannot carry the claim.
- *   - A serverless NEG needs no instance template, health check or VPC, which
- *     keeps the week about the load balancer rather than about compute.
+ *   Error 400: One or more users named in the policy do not belong to a
+ *   permitted customer, perhaps due to an organization policy.
+ *
+ * With the service requiring authentication, both the guarded and unguarded
+ * paths return 403 and the measurement cannot tell them apart. Weakening the
+ * domain-restriction policy to make a lab work is the wrong trade, so the
+ * backend moved to a VM, where reachability is governed by a firewall rule
+ * rather than by IAM members - and a firewall rule is exactly the one
+ * variable this week needs to change.
+ *
+ * A Cloud Storage backend was ruled out earlier: Cloud Armor attaches to
+ * backend SERVICES, "only edge security policies can be applied to backend
+ * buckets", and an edge policy cannot use the preconfigured WAF rulesets.
  *
  * The load balancer is EXTERNAL_MANAGED, not EXTERNAL. That is the difference
  * between the global external Application Load Balancer and the classic one,
@@ -30,57 +40,10 @@ locals {
   }
 }
 
-resource "google_project_service" "run" {
-  project            = var.project_id
-  service            = "run.googleapis.com"
-  disable_on_destroy = false
-}
-
 resource "google_project_service" "compute" {
   project            = var.project_id
   service            = "compute.googleapis.com"
   disable_on_destroy = false
-}
-
-# ---------------------------------------------------------------------------
-# The thing being protected.
-#
-# ingress starts OPEN on purpose. The week's finding is that a WAF in front of
-# a service reachable at its own URL protects nothing, and that cannot be shown
-# if the door is shut before anyone looks at it. scripts/close-bypass.sh is
-# what closes it, and the post shows both states.
-# ---------------------------------------------------------------------------
-
-resource "google_cloud_run_v2_service" "app" {
-  name     = "wk15-app"
-  project  = var.project_id
-  location = var.region
-  labels   = local.labels
-
-  ingress             = var.cloud_run_ingress
-  deletion_protection = false
-
-  template {
-    containers {
-      image = var.container_image
-    }
-    scaling {
-      min_instance_count = 0
-      max_instance_count = 2
-    }
-  }
-
-  depends_on = [google_project_service.run]
-}
-
-# Public so the bypass is demonstrable. A real service would authenticate;
-# here the point is which NETWORK PATH reaches it, not who is calling.
-resource "google_cloud_run_v2_service_iam_member" "public" {
-  project  = var.project_id
-  location = google_cloud_run_v2_service.app.location
-  name     = google_cloud_run_v2_service.app.name
-  role     = "roles/run.invoker"
-  member   = "allUsers"
 }
 
 # ---------------------------------------------------------------------------
@@ -122,19 +85,99 @@ resource "google_compute_security_policy" "waf" {
 }
 
 # ---------------------------------------------------------------------------
-# The load balancer
+# The thing being protected: one small VM serving a page.
+#
+# It has an EXTERNAL IP on purpose. That address is the second door, and the
+# week is about what a WAF in front of the first door is worth while the
+# second one is open.
 # ---------------------------------------------------------------------------
 
-resource "google_compute_region_network_endpoint_group" "app" {
-  name                  = "wk15-neg"
-  project               = var.project_id
-  region                = var.region
-  network_endpoint_type = "SERVERLESS"
+resource "google_compute_instance_template" "app" {
+  name_prefix  = "wk15-app-"
+  project      = var.project_id
+  machine_type = "e2-micro"
+  region       = var.region
+  labels       = local.labels
 
-  cloud_run {
-    service = google_cloud_run_v2_service.app.name
+  disk {
+    source_image = "debian-cloud/debian-12"
+    auto_delete  = true
+    boot         = true
+    disk_size_gb = 10
+    disk_type    = "pd-standard"
+  }
+
+  network_interface {
+    subnetwork = var.subnetwork
+    access_config {}
+  }
+
+  # Week 03's constraints are enforced org-wide; a VM without these cannot be
+  # created at all.
+  metadata = {
+    enable-oslogin         = "TRUE"
+    block-project-ssh-keys = "TRUE"
+    startup-script         = <<-EOT
+      #!/bin/bash
+      set -e
+      printf 'week 15 backend
+' > /srv/index.html
+      nohup python3 -m http.server 80 --directory /srv >/dev/null 2>&1 &
+    EOT
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+
+  depends_on = [google_project_service.compute]
+}
+
+resource "google_compute_health_check" "app" {
+  name    = "wk15-hc"
+  project = var.project_id
+
+  http_health_check {
+    port = 80
   }
 }
+
+resource "google_compute_instance_group_manager" "app" {
+  name               = "wk15-mig"
+  project            = var.project_id
+  zone               = "${var.region}-a"
+  base_instance_name = "wk15-app"
+  target_size        = 1
+
+  version {
+    instance_template = google_compute_instance_template.app.id
+  }
+
+  named_port {
+    name = "http"
+    port = 80
+  }
+}
+
+# The bypass, as a firewall rule. Open to the world at first; close-bypass.sh
+# narrows it to Google's load balancer and health check ranges, which is the
+# one variable the measurement changes.
+resource "google_compute_firewall" "http" {
+  name    = "wk15-allow-http"
+  project = var.project_id
+  network = var.network
+
+  source_ranges = var.http_source_ranges
+
+  allow {
+    protocol = "tcp"
+    ports    = ["80"]
+  }
+}
+
+# ---------------------------------------------------------------------------
+# The load balancer
+# ---------------------------------------------------------------------------
 
 resource "google_compute_backend_service" "app" {
   name                  = "wk15-backend"
@@ -148,10 +191,25 @@ resource "google_compute_backend_service" "app" {
   enable_cdn = true
   cdn_policy {
     cache_mode = "CACHE_ALL_STATIC"
+
+    # The provider rejects a cdn_policy block that sets neither a cache key
+    # nor signed_url_cache_max_age_sec. Spelling the key out is better than
+    # satisfying it with a placeholder: it says exactly what makes two
+    # requests "the same request" for caching purposes.
+    cache_key_policy {
+      include_host         = true
+      include_protocol     = true
+      include_query_string = true
+    }
   }
 
+  health_checks = [google_compute_health_check.app.id]
+  port_name     = "http"
+
   backend {
-    group = google_compute_region_network_endpoint_group.app.id
+    group           = google_compute_instance_group_manager.app.instance_group
+    balancing_mode  = "UTILIZATION"
+    max_utilization = 0.8
   }
 }
 

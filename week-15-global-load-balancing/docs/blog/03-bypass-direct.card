@@ -1,0 +1,15 @@
+title:    The same request, sent somewhere else
+subtitle: One request, two addresses, two answers
+width:    980
+---
+$ curl -o /dev/null -w '%{http_code}' 'http://LB_IP/?id=1%27 OR %271%27=%271'
+  403
+
+$ curl -o /dev/null -w '%{http_code}' 'http://VM_IP/?id=1%27 OR %271%27=%271'
+  200
+
+# Identical request. The only difference is which address it was sent to.
+#
+# This is what a WAF cannot do by itself: it cannot stop traffic that never
+# passes through it. Buying Cloud Armor, attaching a policy and seeing a 403
+# in testing proves the policy works - not that it is in the path.

@@ -1,0 +1,17 @@
+# captured 2026-11-29T14:49:53Z
+$ curl -sI http://LB_IP/     # twice, same URL
+  HTTP/1.1 200 OK
+  content-type: text/html
+  via: 1.1 google
+
+# No age header and no cache-control. Cloud CDN is ENABLED on this
+# backend service and is caching nothing, which is correct:
+#
+#   CACHE_ALL_STATIC caches CSS, JavaScript, fonts, images, video,
+#   audio and PDF. "Other content types, such as HTML (text/html) and
+#   JSON (application/json), are not cached by default for successful
+#   responses."  - docs.cloud.google.com/cdn/docs/caching
+#
+# The backend serves text/html with no Cache-Control, so nothing here
+# is eligible. Turning Cloud CDN on is not the same as caching your
+# content, and the response headers are where you find that out.

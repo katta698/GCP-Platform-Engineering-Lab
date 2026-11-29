@@ -1,0 +1,9 @@
+# captured 2026-11-29T14:44:16Z
+$ curl -o /dev/null -w '%{http_code}' 'http://LB_IP/?id=1%27%20OR%20%271%27%3D%271'          # through the load balancer
+  403
+
+$ curl -o /dev/null -w '%{http_code}' 'http://VM_IP/?id=1%27%20OR%20%271%27%3D%271'          # straight to the backend
+  200
+
+# Same request. 403 at the load balancer, where Cloud Armor sees it.
+# 200 at the backend's own address, where Cloud Armor is not.

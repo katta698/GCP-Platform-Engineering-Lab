@@ -1,0 +1,17 @@
+title:    One firewall rule, and the protection becomes unavoidable
+subtitle: Narrowed to Google's load balancer ranges - nothing else changed
+width:    980
+---
+closed: LB+attack -> 403   LB normal -> 200   direct -> 000
+
+# The firewall rule went from 0.0.0.0/0 to 130.211.0.0/22 and 35.191.0.0/16,
+# the ranges Google's load balancer and health checks come from.
+#
+#   LB+attack  403  unchanged - the WAF still refuses it
+#   LB normal  200  unchanged - real users are unaffected
+#   direct     000  the connection never opened
+#
+# 000 is curl's code for "no response at all", not an HTTP status. The
+# backend did not refuse the request; it never received it.
+#
+# The WAF did not get better. The second door closed.

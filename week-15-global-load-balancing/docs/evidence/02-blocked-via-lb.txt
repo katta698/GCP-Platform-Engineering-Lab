@@ -1,0 +1,2 @@
+# captured 2026-11-29T14:49:05Z
+open: LB+attack -> 403   LB normal -> 200   direct -> 200
