@@ -1,12 +1,22 @@
 Week 15 — figure slots not in the post, and why.
 
-PENDING — cannot be captured yet.
+RETIRED — the cost slot, closed 2026-11-30 rather than captured.
 
   06-cost.png
-      The cost slot. Exempt from the pre-destroy check by design: charges do
-      not post until roughly a day after teardown.
+      The charges posted and were read the day after the deploy: net $0.0126,
+      which is $0.01. The query, the full SKU breakdown and what it shows are
+      in docs/evidence/06-cost.txt, and the figure is in README.md and the
+      post's Cost section.
 
-Nothing is retired. Slot 04 was declared as "a repeated request served from
+      Retired rather than captured, on the same reasoning Weeks 13 and 14
+      used: a screenshot of a BigQuery result is weaker evidence than the
+      figure and the query together. A reader cannot check an image; they can
+      re-run a query.
+
+      Worth recording: the forwarding rule, not the WAF, is two-thirds of the
+      cost, and Cloud CDN billed for cache lookups while caching nothing.
+
+Slot 04 was declared as "a repeated request served from
 Cloud CDN" and shows the opposite - the cache is enabled and serving nothing,
 because CACHE_ALL_STATIC does not cache text/html. The slot is KEPT rather
 than retired: the stated check was "the cache is on and measurable, not

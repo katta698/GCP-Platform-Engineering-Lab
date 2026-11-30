@@ -23,10 +23,35 @@ straight at the backend, to find out what the WAF was actually worth.
 | 1 e2-micro backend VM | free tier | `us-central1`, within the monthly allowance |
 | Cloud CDN | no charge when nothing is cached | and nothing was — see the finding |
 
-The stack ran about 25 minutes. **Measured cost: not yet read** — the billing
-export is read the day AFTER teardown, because Week 13's returned two different
-figures 40 minutes apart on the day itself. This line is updated with the
-figure, not an estimate.
+The stack ran about 25 minutes. **Measured cost: $0.01** (net $0.012604), read
+from the billing export on 2026-11-30, the day after the deploy. Full SKU
+breakdown in `docs/evidence/06-cost.txt`.
+
+| What it actually cost | Net |
+| --- | --- |
+| Cloud Load Balancer forwarding rule, minimum global | $0.008181 |
+| Cloud Armor policy | $0.003093 |
+| Cloud Armor rule | $0.001237 |
+| Vended logs storage, networking telemetry, Armor requests | $0.000077 |
+| Cloud CDN cache lookups | $0.000016 |
+| e2-micro backend | $0.002214 charged, $0.002214 free-tier discount → $0 |
+| Network Intelligence Center | $0.003 charged, fully credited → $0 |
+
+**The forwarding rule is two-thirds of the bill, not the WAF.** Cloud Armor's
+policy and rule together came to $0.0043; the load balancer's minimum global
+forwarding-rule charge alone was $0.0082. A WAF is cheap; standing up a global
+load balancer to put it in front of is what costs.
+
+**Cloud CDN billed $0.000016 of cache lookups while caching nothing.** A lookup
+is charged whether or not it finds anything, so "nothing was cached" and "the
+CDN cost nothing" are not the same statement.
+
+The day also carries $0.000023 of Cloud Run, fully credited — residue of the
+abandoned backend design, not part of what this week deployed.
+
+Note the query does **not** filter `cost > 0`. The e2-micro's free-tier
+discount rows are negative; excluding them would report the VM as a cost and
+drop the rows that cancel it.
 
 `terraform destroy` removes all 11 resources. The VPC and subnet are Week 04's
 and are deliberately left alone; nothing in this week creates a network.

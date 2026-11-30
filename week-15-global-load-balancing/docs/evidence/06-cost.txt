@@ -1,0 +1,53 @@
+# captured 2026-11-30T06:05Z — the day after the deploy
+
+The query. Note it does NOT filter `cost > 0`: the free-tier discount rows are
+NEGATIVE, and excluding them overstates the week.
+
+  SELECT service.description AS service,
+         sku.description     AS sku,
+         ROUND(SUM(cost),6)  AS cost,
+         ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),6) AS credits,
+         ROUND(SUM(cost)+SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),6) AS net
+  FROM `katta698-gcp-lab-seed.billing_export.gcp_billing_export_resource_v1_<suffix>`
+  WHERE DATE(usage_start_time) = "2026-11-29"
+  GROUP BY service, sku
+  HAVING cost <> 0 OR credits <> 0
+  ORDER BY net DESC
+
+Result:
+
+  service         sku                                                cost       credits      net
+  --------------  -------------------------------------------------  ---------  -----------  ---------
+  Networking      Cloud Load Balancer Forwarding Rule Minimum Global   0.008181          0.0   0.008181
+  Networking      Networking Cloud Armor Policy                        0.003093          0.0   0.003093
+  Compute Engine  E2 Instance Core running in Americas                 0.001441          0.0   0.001441
+  Networking      Networking Cloud Armor Rule                          0.001237          0.0   0.001237
+  Compute Engine  E2 Instance Ram running in Americas                  0.000773          0.0   0.000773
+  Cloud Logging   Vended Logs Storage                                  0.000030          0.0   0.000030
+  Networking      Networking Telemetry                                 0.000030          0.0   0.000030
+  Networking      Networking Cloud Armor Requests                      0.000017          0.0   0.000017
+  Networking      Networking Cloud Cdn Cache Lookups                   0.000016          0.0   0.000016
+  Networking      Network Intelligence Center Topology ... Hours       0.001100    -0.001100   0.0
+  Networking      Network Intelligence Center Internet ... Hours       0.000800    -0.000800   0.0
+  Networking      Network Intelligence Center Network Analyzer Hours   0.001100    -0.001100   0.0
+  Cloud Run       Services CPU (Request-based billing)                 0.000023    -0.000023   0.0
+  Compute Engine  E2 Instance Ram running with free tier discount     -0.000773          0.0  -0.000773
+  Compute Engine  E2 Instance Core running free tier discount         -0.001441          0.0  -0.001441
+
+  Day total: cost 0.015627, credits -0.003023, NET 0.012604
+
+Three things worth reading off this rather than assuming:
+
+1. The forwarding rule is the largest single item at $0.008181 - roughly
+   two-thirds of the week. Not the WAF.
+
+2. Cloud CDN billed $0.000016 of cache LOOKUPS while caching nothing. A
+   lookup is charged whether or not it finds anything, so "nothing was
+   cached" and "the CDN cost nothing" are different statements.
+
+3. The $0.000023 of Cloud Run is the abandoned backend design, fully
+   credited. It is on this billing day and is not part of what the week
+   deployed.
+
+The e2-micro is charged and then fully discounted, so a query filtered to
+`cost > 0` would report the VM as a cost and miss the offsetting rows.

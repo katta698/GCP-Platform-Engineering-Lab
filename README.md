@@ -697,6 +697,7 @@ evidence attached.
 - **Cloud CDN enabled is not content cached.** `CACHE_ALL_STATIC` does not cache `text/html`, and only the response headers say so.
 - Cloud Armor cannot attach to a backend bucket — "only edge security policies can be applied to backend buckets", and edge policies have no preconfigured WAF rulesets.
 - Legacy health checks are **not** deprecated and would have worked here, which is the trap: they cannot be converted later.
+- **Cost $0.01** (net $0.012604). Two-thirds of it is the global forwarding rule, not the WAF — edge protection is cheap, the load balancer you need to host it is not. Cloud CDN billed $0.000016 of cache lookups while caching nothing.
 
 - **Blog:** https://jayanthkatta.com
 - **AWS lab:** https://github.com/katta698/AWS-Platform-Engineering-Lab
