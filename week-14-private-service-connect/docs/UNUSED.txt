@@ -27,5 +27,5 @@ RETIRED — the cost slot, closed 2026-11-23 rather than captured.
       day also carries $0.0065 of N2 from the cost-guardrail proof, which is
       not this week - a day total is not a week's cost.
 
-Nothing here is retired. If a slot is abandoned rather than captured, this file
-must say so explicitly and give the reason.
+If a slot is abandoned rather than captured, this file must say so explicitly
+and give the reason.
