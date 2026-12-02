@@ -43,6 +43,19 @@ run "terraform formatted"                 terraform fmt -check -recursive
 # exists on disk - a different question from whether a reader ever sees it.
 run "declared figures reach the post"     python scripts/check_figures_published.py
 
+# Console-first, adopted 2026-12-01. Three files the practice depends on had no
+# check at all for its first day: the per-figure note the captions come from,
+# the marks file without which a figure cannot be re-annotated, and the raw
+# capture without which annotation is one-way. A practice with no gate is a
+# practice that lasts until the first busy week.
+run "console-first check can detect its defect" python scripts/check_console_first.py --self-test
+run "every figure has a note and its callouts"  python scripts/check_console_first.py
+
+# Not a check on the repo - a check on the SAFETY TOOL. capture_terminal.py
+# only opens a window after a text scan comes back clean; if that gate were
+# ever reordered, the failure would be a published PNG nobody can grep.
+run "the terminal scan still gates the render"  python scripts/screenshots/capture_terminal.py --self-test
+
 if [[ "$fail" -ne 0 ]]; then
   echo
   echo "Push blocked. Fix the above, or --no-verify if you have a reason"

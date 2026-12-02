@@ -117,9 +117,33 @@ Check the capture session **before** the first apply, never after:
 
     python scripts/screenshots/check_capture_session.py
 
-Terminal figures run the commands **twice**: once captured as text and scanned
-for identifiers, and only if that scan is clean does a window open. Text can be
-searched; pixels cannot.
+Terminal figures run the commands **twice**, via
+`scripts/screenshots/capture_terminal.py`:
+
+    python scripts/screenshots/capture_terminal.py week-16-... docs/16-x.cmds
+
+Pass one captures the output as text and scans it; **only if that scan is clean
+is a `.card` written and a window opened**. Nothing downstream can render a
+figure the scan refused, because the `.card` it renders from does not exist
+yet. Text can be searched; pixels cannot.
+
+The commands are echoed from the same string that executes them, so the
+displayed command cannot differ from the one that ran. The `.cmds` source and
+the `.card` are both committed.
+
+## What enforces this
+
+| Check | What it refuses |
+| --- | --- |
+| `check_console_first.py` | a figure with no note, a note missing What/Why/Worth knowing, a console figure with no `.marks.json`, an annotated figure with no `.raw.png` |
+| `annotate.py --self-test` | placement that covers text, an arrow dragged across text, the dark-figure inversion |
+| `capture_terminal.py --self-test` | the scan being reordered after the render |
+| `check_figures_published.py` | a declared slot that never reaches the post |
+| `check_figures_before_destroy.py` | tearing down with a declared slot uncaptured |
+
+All three self-tests run in `.githooks/pre-push`, self-test first, so a checker
+broken into always-passing cannot report a clean run. Every rule above was
+broken on purpose and watched to fail before it was trusted.
 
 ## A note per figure, and one reference PDF
 
