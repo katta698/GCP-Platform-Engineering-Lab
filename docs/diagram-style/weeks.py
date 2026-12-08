@@ -397,7 +397,47 @@ def week_15():
                "closes that second path.")
 
 
-WEEKS = {"01": week_01, "02": week_02, "03": week_03, "04": week_04,
+def week_16():
+    a = Arch("A NAT gateway is not an egress control.",
+             subtitle="One gives the workload a way out. The other decides where it may go",
+             eyebrow=EYE % "16", w=W, h=650)
+    # 420 tall, not 370: the hub VPC below runs to y=490 and a shorter cloud
+    # box left it hanging out of its own parent. verify_fits.py checks the
+    # canvas and overlaps, not whether a zone sits inside the zone that
+    # contains it, so this one is on the reader pass.
+    a.zone("gc", 40, 96, 880, 420, "Google Cloud", kind="cloud")
+    # The proxy lives in a proxy-only subnet INSIDE the VPC, so it is drawn
+    # inside the box. Cloud NAT is a gateway at the edge and is not in a
+    # subnet at all, so it sits outside - which is the accurate picture, not a
+    # layout convenience.
+    a.zone("vpc", 70, 300, 520, 190, "hub VPC", kind="vpc")
+    a.node("probe", 180, 390, "compute_engine.svg", "probe VM", "no external IP")
+    a.node("swp", 470, 390, "network_security.svg", "Secure Web Proxy", "deny-all, one allow rule")
+    a.node("nat", 470, 180, "cloud_nat.svg", "Cloud NAT", "Public, $0.0014/hr")
+    a.node("any", 810, 180, "cloud_apis.svg", "the whole internet", "approved or not")
+    a.node("ok", 810, 390, "cloud_apis.svg", "one approved host", "the rest refused 403")
+    a.flow("probe", "nat", step=1, route="v", lpos=0.55)
+    a.flow("nat", "any", step=2)
+    a.flow("probe", "swp", step=3, route="h", lpos=0.5)
+    a.flow("swp", "ok", step=4)
+    a.note(40, 540, [
+        "1-2 Through Cloud NAT: the probe reaches every destination it asks for, 200 each time. The gateway made no",
+        "     decision - it is a connectivity device, and an unapproved host is as reachable as an approved one.",
+        "3-4 Through the proxy: the approved host answers 200 and the unapproved one is refused 403 by the policy,",
+        "     which names itself in the log entry. Same probe, same two hosts, same minute.",
+        "Measured: 000/000 with no NAT, 200/200 with it, 200/403 through the proxy. The NAT gateway hangs off a",
+        "Cloud Router, which runs no BGP here and is left off this diagram as plumbing rather than an idea.",
+    ])
+    return a, ("A probe VM with no external IP inside a VPC, with two ways out "
+               "drawn side by side. The upper path goes through a Cloud NAT "
+               "gateway to the whole internet, reaching both an approved and an "
+               "unapproved host with 200. The lower path goes through a Secure "
+               "Web Proxy carrying a gateway security policy, which allows one "
+               "host with 200 and refuses the other with 403. A Cloud Router "
+               "sits in the VPC as the object the NAT gateway attaches to.")
+
+
+WEEKS = {"16": week_16, "01": week_01, "02": week_02, "03": week_03, "04": week_04,
          "05": week_05, "06": week_06, "07": week_07, "08": week_08,
          "09": week_09, "10": week_10, "11": week_11, "12": week_12,
          "13": week_13, "14": week_14, "15": week_15}
