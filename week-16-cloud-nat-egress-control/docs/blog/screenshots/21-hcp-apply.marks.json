@@ -1,0 +1,12 @@
+{
+  "legend": [
+    "Resources 0, because this was captured after the destroy. The run history outlives the infrastructure it built.",
+    "The current run is the destroy, Applied. Terraform reporting success here is a claim about its own state file; figures 18 and 19 ask the services instead.",
+    "Six runs: five succeeded and one errored. The failure is the Secure Web Proxy gateway rejecting full https:// self-links for its network and subnetwork fields — left visible rather than tidied away, because it is how the week found that out."
+  ],
+  "marks": [
+    {"n": 1, "at": [956, 540], "arrow": "below"},
+    {"n": 2, "at": [2556, 771], "arrow": "below"},
+    {"n": 3, "at": [1268, 1110], "arrow": "below"}
+  ]
+}
