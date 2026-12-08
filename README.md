@@ -718,5 +718,6 @@ evidence attached.
 - **A proxy with no route out can refuse but not fulfil.** The first run gave 403 for the unapproved host and **000 for the approved one** - the proxy-only subnet was missing from the NAT's subnet list. A control that can only say no looks healthy until the allow rule is tested.
 - **The announced TCP `TIME_WAIT` default has not arrived.** The release note says 120s → 30s for gateways created after 2026-09-30; one created 2026-12-08 reports `tcpTimeWaitTimeoutSec: 120`, and the console form agrees.
 - **Secure Web Proxy rejects full self-links** on `network` and `subnetwork`, failing with "subnetwork is not part of network" when it demonstrably is. It wants the relative form.
-- Cloud NAT logging defaults to **No logging**, inside a collapsed Advanced section. Egress goes unaudited by nobody opening it. **Blog:** https://jayanthkatta.com
+- Cloud NAT logging defaults to **No logging**, inside a collapsed Advanced section. Egress goes unaudited by nobody opening it.
+- **Cost $0.26** (net $0.256611), of which the Secure Web Proxy gateway is $0.251736 - **98%**. The NAT gateway, router, probe and every measurement together come to under half a cent. The usage day totals $0.46; Cloud Monitoring bills ~$0.24 of that whether or not anything is deployed, which is only subtractable because days with nothing running were checked.
 - **AWS lab:** https://github.com/katta698/AWS-Platform-Engineering-Lab
