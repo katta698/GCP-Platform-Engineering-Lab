@@ -42,6 +42,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -149,9 +150,36 @@ def run_commands(cmds: list[str], cwd: Path, runner=None) -> str:
     return "\n".join(out).rstrip("\n") + "\n"
 
 
+# Signatures of a command the shell could not run at all, as opposed to a
+# command that ran and reported a failure. The difference matters: a curl
+# returning 000 is evidence, and "the system cannot find the path specified"
+# is a broken capture that would otherwise be rendered as a figure and
+# published as a measurement.
+SHELL_FAILURE = (
+    "the system cannot find the path specified",
+    "is not recognized as an internal or external command",
+    "command not found",
+    "no such file or directory",
+    "syntax error near unexpected token",
+)
+
+
 def _shell(cmd: str, cwd: Path) -> str:
-    p = subprocess.run(cmd, shell=True, cwd=str(cwd), capture_output=True,
-                       text=True, errors="replace")
+    """Run through bash, not through whatever shell=True picks.
+
+    On Windows shell=True is cmd.exe, which cannot parse the single-quoted
+    loops these figures use - it answers "The system cannot find the path
+    specified" and the capture records that as the command's output. The lab's
+    own scripts are bash, so the figures should run in the same shell a reader
+    would use.
+    """
+    bash = shutil.which("bash")
+    if bash:
+        p = subprocess.run([bash, "-c", cmd], cwd=str(cwd), capture_output=True,
+                           text=True, errors="replace")
+    else:
+        p = subprocess.run(cmd, shell=True, cwd=str(cwd), capture_output=True,
+                           text=True, errors="replace")
     return (p.stdout or "") + (p.stderr or "")
 
 
@@ -186,6 +214,20 @@ def capture(week: str, cmds_path: Path, runner=None, render=True) -> int:
     raw = run_commands(cmds, week_dir, runner=runner)
     body = redact(raw, secrets)
     findings = scan(body, secrets)
+
+    # A command the shell could not run is not a measurement. Without this the
+    # first terminal figure of Week 16 rendered "The system cannot find the
+    # path specified" into a PNG, scanned clean, and would have been published
+    # as the week's before picture.
+    low = raw.lower()
+    broke = [sig for sig in SHELL_FAILURE if sig in low]
+    if broke:
+        print("REFUSED - a command did not run:")
+        for sig in broke:
+            print("   output contains %r" % sig)
+        print()
+        print("That is a broken capture, not a result. Nothing was written.")
+        return 1
 
     slot = cmds_path.stem
     evidence = week_dir / "docs" / "evidence" / ("%s.txt" % slot)
@@ -292,6 +334,11 @@ def self_test() -> int:
         ("the echoed command is the one that ran",
          seen == ["gcloud foo --bar"] and "$ gcloud foo --bar" in echoed),
         ("a Google service identity is NOT flagged", allowed == []),
+        # A command the shell refused must not become a figure.
+        ("a command that never ran is refused",
+         capture("week-16-demo", clean,
+                 runner=fake("The system cannot find the path specified.\n"),
+                 render=False) == 1),
     ] + [("%s is caught" % label, bool(found)) for label, found in cases]
 
     for label, ok in checks:

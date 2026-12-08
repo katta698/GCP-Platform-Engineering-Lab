@@ -589,6 +589,14 @@ def main() -> None:
                     f"after redaction: {', '.join(leftover)}"
                 )
 
+            # One more dismissal pass, closest to the shot. The console raises
+            # a satisfaction survey over the lower-right of the page on a timer
+            # rather than on load, so a pass that runs early sees nothing and
+            # the popup arrives in time to be photographed. Cheap to repeat;
+            # a missing panel is not an error.
+            if args.dismiss_panels:
+                dismiss_panels(page)
+
             # Any click above can leave the pointer hovering a control, and the
             # console shows a tooltip under it. Parked here as well as in
             # dismiss_panels because this is the call closest to the shot, and

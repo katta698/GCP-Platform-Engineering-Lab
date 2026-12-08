@@ -1,0 +1,6 @@
+title: No NAT, no way out
+subtitle: the probe has no external IP, and nothing has been created to give it one
+---
+$ gcloud compute ssh wk16-probe --zone=us-central1-a --project=katta698-gcp-net-hub --tunnel-through-iap --quiet --command='for h in example.com neverssl.com; do printf "%-16s -> %s\n" "$h" "$(curl -s -o /dev/null --max-time 12 -w "%{http_code}" http://$h/)"; done' 2>/dev/null
+example.com      -> 000
+neverssl.com     -> 000

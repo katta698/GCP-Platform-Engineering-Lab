@@ -1,0 +1,8 @@
+{
+  "legend": [
+    "The External IP column is empty. The probe has an internal address, 10.20.0.10, and nothing else — no route to the internet and no way to be reached from it. That is the state the rest of the week starts from."
+  ],
+  "marks": [
+    {"n": 1, "at": [2254, 640], "arrow": "above"}
+  ]
+}
