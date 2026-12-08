@@ -1,0 +1,14 @@
+# captured 2026-12-08T03:57:20Z
+# The release note says the TCP TIME_WAIT default drops 120 -> 30 for
+# gateways created after 2026-09-30. This gateway was created 2026-12-08.
+
+$ gcloud compute routers nats describe wk16-nat --router=wk16-router --region=us-central1
+  logConfig:
+    enable: true
+    filter: ALL
+  name: wk16-nat
+  tcpEstablishedIdleTimeoutSec: 1200
+  tcpTimeWaitTimeoutSec: 120
+  udpIdleTimeoutSec: 30
+
+# 120, not 30. The console create form shows '120 (Default)' as well.

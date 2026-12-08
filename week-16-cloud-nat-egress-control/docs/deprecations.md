@@ -17,13 +17,29 @@ date.
 
 ## What the pages settled that shapes the week
 
-**The TCP `TIME_WAIT` default changed, and the cut-off has passed.** From the
-release notes: "The default TCP `TIME_WAIT` timeout for Cloud NAT is scheduled
-to decrease from 120 seconds to 30 seconds, across all regions." It applies to
-gateways **created after 2026-09-30**; existing gateways keep 120 seconds
-unless changed by hand. Every gateway this lab creates is a new one, so the
-30-second default is what the console form will show — and a post quoting 120
-from an older tutorial would be wrong today.
+**The announced TCP `TIME_WAIT` change has not taken effect, measured.** The
+release notes say: "The default TCP `TIME_WAIT` timeout for Cloud NAT is
+scheduled to decrease from 120 seconds to 30 seconds, across all regions",
+applying to gateways **created after 2026-09-30**.
+
+This lab created a gateway in `us-central1` on **2026-12-08**, more than two
+months after that date, and asked the API what it got:
+
+    tcpTimeWaitTimeoutSec: 120
+
+The console create form agrees - it shows `120 (Default)` in the TCP time wait
+field. So on this date, in this region, the old default is still the one you
+get.
+
+**This was nearly published as a fact in the other direction.** The first
+version of this file reasoned from the release note that "the 30-second default
+is what the console form will show". It does not. The release note describes an
+intention with a date attached; the gateway describes what happened. Where they
+disagree, the deployment wins, and the post says 120 with the API output next
+to it.
+
+Unresolved: whether the rollout is incomplete, staged by region, or whether the
+note means something narrower than it reads.
 
 **Secure Web Proxy denies by default.** The overview states the service
 operates with "a default `deny-all` setting that blocks all outbound traffic

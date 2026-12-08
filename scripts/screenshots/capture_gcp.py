@@ -595,9 +595,6 @@ def main() -> None:
             if args.dismiss_panels:
                 dismiss_panels(page)
 
-            if args.scroll_px:
-                scroll_by(page, args.scroll_px)
-
             if args.expand_tree:
                 expand_tree(page)
 
@@ -610,6 +607,14 @@ def main() -> None:
             # and only then is the custom constraint's link on screen to open.
             for t in args.click_text:
                 click_text(page, t)
+
+            # Scrolling comes AFTER the clicks, not before. A click that
+            # expands a collapsed section makes the page taller, and a scroll
+            # that ran first is capped at the old height - which is how the
+            # "Advanced configurations" figure came back showing the section
+            # opening and cut off exactly where its contents began.
+            if args.scroll_px:
+                scroll_by(page, args.scroll_px)
 
             # Dismissed again, because a panel can open AFTER the clicks and the
             # pre-click pass cannot know about it. The Cloud Assist drawer opens

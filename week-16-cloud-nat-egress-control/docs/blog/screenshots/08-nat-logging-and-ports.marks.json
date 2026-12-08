@@ -1,0 +1,12 @@
+{
+  "legend": [
+    "Min ports per VM, 64 (Default). Read off the form rather than asserted — the documentation page for monitoring does not state it.",
+    "TCP time wait, 120 (Default). A release note says this default dropped to 30 for gateways created after 2026-09-30; the gateway this lab created on 2026-12-08 reports 120 from the API. Where the note and the deployment disagree, the deployment wins.",
+    "Dynamic Port Allocation and Endpoint-Independent Mapping, both off by default."
+  ],
+  "marks": [
+    {"n": 1, "at": [1103, 760], "arrow": "right"},
+    {"n": 2, "at": [1103, 1515], "arrow": "right"},
+    {"n": 3, "at": [1180, 648], "arrow": "right"}
+  ]
+}

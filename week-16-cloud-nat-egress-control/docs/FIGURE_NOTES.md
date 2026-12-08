@@ -63,7 +63,7 @@ place to assert a default nobody has looked at.
 
 - **What:** the advanced section — logging, minimum ports per VM, timeouts.
 - **Why:** egress you cannot see is egress you cannot audit, and this is the only screen that offers it.
-- **Worth knowing:** read off the form - **Advanced configurations is collapsed by default**, and logging lives inside it. Nothing about the default form draws attention to it, which is how egress ends up unaudited: not by a decision, but by never opening a section.
+- **Worth knowing:** three things read off this screen rather than from documentation. **Logging defaults to "No logging"**, and the whole Advanced section is collapsed, so egress goes unaudited by nobody ever opening it. **Min ports per VM is 64 (Default)**. And **TCP time wait shows 120 (Default)** — which contradicts a release note announcing a decrease to 30 for gateways created after 2026-09-30. The gateway this lab created on 2026-12-08 reports `tcpTimeWaitTimeoutSec: 120` from the API, so the form is right and the note is not yet true here.
 
 ## 09 — The gateway is running
 
