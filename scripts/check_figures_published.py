@@ -210,7 +210,14 @@ def main() -> int:
                     continue
                 findings.append(f"slot `{slot}` is DECLARED but the post does not use it")
 
-        on_disk = {p.name for p in shots.glob("*.png")}
+        # `.raw.png` is the un-annotated capture that annotate.py keeps beside
+        # every console figure, so a badge can be moved after teardown. It is
+        # never referenced by a post and never should be. Added 2026-12-08:
+        # without this every console-first week reports one "captured but
+        # unreferenced" per figure, which is noise that teaches people to skim
+        # this check's output - and skimming is what it exists to prevent.
+        on_disk = {p.name for p in shots.glob("*.png")
+                   if not p.name.endswith(".raw.png")}
         for shot in sorted(on_disk - published - skip):
             findings.append(f"`{shot}` is captured and committed but unreferenced")
 

@@ -53,17 +53,17 @@ place to assert a default nobody has looked at.
 - **Why:** this single choice decides how much of the network gets internet access.
 - **Worth knowing:** "all subnets, all ranges" is the easy click and the widest blast radius. Choosing one subnet is the difference between a gateway for a workload and a gateway for the VPC.
 
-## 07 — NAT IP allocation
-
-- **What:** automatic versus manual NAT IP addresses.
-- **Why:** it decides whether the egress address is stable.
-- **Worth knowing:** automatic is easier and gives you no address to give a third party for allow-listing. Anyone who has been asked "what IP will you call us from?" is choosing manual.
-
-## 08 — Logging, ports and timeouts
+## 07 — Logging, ports and timeouts
 
 - **What:** the advanced section — logging, minimum ports per VM, timeouts.
 - **Why:** egress you cannot see is egress you cannot audit, and this is the only screen that offers it.
 - **Worth knowing:** three things read off this screen rather than from documentation. **Logging defaults to "No logging"**, and the whole Advanced section is collapsed, so egress goes unaudited by nobody ever opening it. **Min ports per VM is 64 (Default)**. And **TCP time wait shows 120 (Default)** — which contradicts a release note announcing a decrease to 30 for gateways created after 2026-09-30. The gateway this lab created on 2026-12-08 reports `tcpTimeWaitTimeoutSec: 120` from the API, so the form is right and the note is not yet true here.
+
+## 08 — The applies that built this
+
+- **What:** the HCP Terraform run list for the `gcp-week-16` workspace.
+- **Why:** everything from slot 09 onward exists because of these runs, and the deploy is the one step a reader cannot infer from the console screens.
+- **Worth knowing:** three applies, not one. The flags `enable_nat` and `enable_proxy` exist so that the states slots 03 and 10 measure are reachable at all — a single apply would have made the week's own before picture impossible to take.
 
 ## 09 — The gateway is running
 
@@ -136,9 +136,3 @@ place to assert a default nobody has looked at.
 - **What:** the billing export for the usage day.
 - **Why:** the only honest source for a cost claim.
 - **Worth knowing:** read a day after teardown, and the query must not filter `cost > 0` — free-tier discount rows are negative and that filter drops the rows that cancel a charge.
-
-## 21 — The applies that built this
-
-- **What:** the HCP Terraform run list for the `gcp-week-16` workspace.
-- **Why:** everything from slot 09 onward exists because of these runs, and the deploy is the one step a reader cannot infer from the console screens.
-- **Worth knowing:** three applies, not one. The flags `enable_nat` and `enable_proxy` exist so that the states slots 03 and 10 measure are reachable at all — a single apply would have made the week's own before picture impossible to take.

@@ -41,8 +41,8 @@ column says otherwise**, and every CLI slot carries its one-sentence reason.
 | 04 | `04-create-router-form.png` | console | Cloud Router create form: name, network, region | the router is the thing a NAT gateway attaches to |
 | 05 | `05-nat-gateway-name-type.png` | console | NAT gateway form: name, NAT type **Public**, router | Public vs Private NAT is the first real choice |
 | 06 | `06-nat-subnet-mapping.png` | console | which subnets the gateway serves — all vs selected ranges | the blast radius of the gateway |
-| 07 | `07-nat-ip-allocation.png` | console | automatic vs manual NAT IP allocation | automatic is a different billing and audit story from reserved IPs |
-| 08 | `08-nat-logging-and-ports.png` | console | logging (translations and errors), min ports per VM, timeouts | whether logging is on by default is read off this form, not asserted; egress you cannot see is egress you cannot audit |
+| ~~07~~ | ~~`07-nat-ip-allocation.png`~~ | - | merged into slot 06, which frames the same scroll position | retired; see UNUSED.txt |
+| 07 | `07-nat-logging-and-ports.png` | console | logging (translations and errors), min ports per VM, timeouts | whether logging is on by default is read off this form, not asserted; egress you cannot see is egress you cannot audit |
 | 09 | `09-nat-created.png` | console | the gateway in the Cloud NAT list, status Running | the deploy landed |
 | 10 | `10-egress-now-open.png` | terminal | the same two hosts, **both 200** | **the gap** — NAT gave the whole internet, not an approved subset |
 | 11 | `11-proxy-only-subnet.png` | console | subnet create form, Purpose = **Regional Managed Proxy** | the one field people get wrong; SWP cannot exist without it |
@@ -55,7 +55,7 @@ column says otherwise**, and every CLI slot carries its one-sentence reason.
 | 18 | `18-nat-gone.png` | console | Cloud NAT page, empty again | teardown, asked of the service rather than of `destroy` |
 | 19 | `19-swp-gone.png` | console | SWP gateways page, empty | the expensive one is really gone |
 | 20 | `20-cost.png` | billing export | what the stack actually cost | **cost slot — exempt**; charges settle about a day later |
-| 21 | `21-hcp-apply.png` | HCP Terraform | the run list for this week's applies | the deploy that produced everything from slot 09 on. **Reader position: between 08 and 09**; numbered 21 because slot numbers are never recycled |
+| 08 | `08-hcp-apply.png` | HCP Terraform | the run list for this week's applies | the deploy that produced everything from slot 09 on |
 
 ---
 
@@ -151,3 +151,25 @@ its place and never asked which slots the series always has.
   unchanged; it is not what the lab teaches. Linked, not screenshotted.
 - **The firewall rules.** Nothing in this week turns on them, and a rule list
   shows no idea.
+
+
+## Renumbered at publication, 2026-12-08
+
+The HCP apply was added late (see the correction above) and given slot 21,
+on the reasoning that slot numbers are never recycled. That rule is about a
+RETIRED slot's number not being reused for different content. It is not a
+reason to leave a figure out of reading order, and leaving it there produced
+a post whose figures ran 06, 08, **21**, 09 - the same defect AWS Week 21 is
+recorded for, which is numbering that does not match the order a reader meets
+things.
+
+Renumbered so the sequence ascends:
+
+| Was | Now | Why |
+| --- | --- | --- |
+| `08-nat-logging-and-ports` | `07-nat-logging-and-ports` | 07 was freed when the IP-allocation slot merged into 06 |
+| `21-hcp-apply` | `08-hcp-apply` | its reader position, between the gateway form and the gateway existing |
+
+Published order is now `01 02 03 04 05 06 07 08 09 10 11 15 16 17 18 19`.
+The gaps at 12-14 are the retired policy and gateway forms and at 20 the cost
+slot; gaps are fine, inversions are not.

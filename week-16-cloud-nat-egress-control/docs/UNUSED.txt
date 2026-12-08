@@ -9,11 +9,13 @@ None of the slots below is perishable. The pre-destroy gate exists to stop
 perishable evidence being lost; these are not that, and the reason is recorded
 here rather than waived silently.
 
+RETIRED - merged into another slot.
+
   07-nat-ip-allocation.png
-      The Cloud NAT IP allocation choice. Visible and annotated inside
-      06-nat-subnet-mapping.png, which frames the same scroll position - the
-      two slots would be the same screenshot with different names. Kept
-      declared rather than silently merged; see the note below on 12-14.
+      The IP-allocation choice shares a scroll position with the
+      subnet-mapping figure, so the two slots would have been the same
+      screenshot under different names. The choice is annotated inside that
+      figure instead.
 
   12-create-security-policy.png
   13-policy-rule-form.png
@@ -47,8 +49,8 @@ here rather than waived silently.
   20-cost.png
       The cost slot. Charges settle about a day after teardown.
 
-  21-hcp-apply.png
-      BLOCKED, not deferred. Google refuses OAuth in a browser started with
+  21-hcp-apply.png  -> CAPTURED and renumbered to 08-hcp-apply.png
+      Was blocked, not deferred. Google refuses OAuth in a browser started with
       --remote-debugging-port, which is the flag the capture browser needs,
       so the HCP Terraform session cannot be established in it without a
       human signing in with the port off first.
