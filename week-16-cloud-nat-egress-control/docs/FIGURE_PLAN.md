@@ -1,0 +1,118 @@
+# Figure plan — Week 16
+
+**Written 2026-12-07, before any Terraform.** First week built under
+[console-first figures](../../docs/CONSOLE_FIRST_FIGURES.md).
+
+**Goal in one sentence:** give a workload with no external IP a way out to the
+internet, then show that giving it a way out is not the same as deciding where
+it may go.
+
+**The claim the week tests:** a Cloud NAT gateway is a *connectivity* device,
+not an egress control. Turning it on hands the workload the whole internet.
+The control is a proxy with a policy, and the difference is measurable in one
+`curl` to a host nobody approved.
+
+**Prerequisites:** the hub VPC and its `dev-us-central1` subnet (Week 04); the
+federated pipeline (Week 02). Both subnets already have Private Google Access
+on, which is *why* this week is about the internet rather than Google APIs — a
+VM with no external IP can already reach Google.
+
+---
+
+## What this gives app teams
+
+| Capability | Who consumes it | What it replaces | What it costs them |
+| --- | --- | --- | --- |
+| Outbound internet for workloads with no public address | Any team running private-only VMs | A public IP per VM, or a hand-built proxy box | Nothing — the gateway is platform-owned |
+| An allow-list for where workloads may actually go | Security, compliance | "It's behind NAT" offered as a control | One policy they can read |
+
+---
+
+## Slots
+
+Numbered in the order a reader performs them. **Console unless the Method
+column says otherwise**, and every CLI slot carries its one-sentence reason.
+
+| # | File | Method | Shows | Stated check |
+| --- | --- | --- | --- | --- |
+| 01 | `01-vm-no-external-ip.png` | console | VM Instances list, External IP column empty for the probe | the subject: a workload with no way out |
+| 02 | `02-no-nat-yet.png` | console | Cloud NAT page, empty | **perishable** — there is no NAT yet, and there is no way back to this screen |
+| 03 | `03-egress-fails.png` | terminal | `curl` to two external hosts, both `000` | **perishable** — the before state; slot 10 replaces it |
+| 04 | `04-create-router-form.png` | console | Cloud Router create form: name, network, region | the router is the thing a NAT gateway attaches to |
+| 05 | `05-nat-gateway-name-type.png` | console | NAT gateway form: name, NAT type **Public**, router | Public vs Private NAT is the first real choice |
+| 06 | `06-nat-subnet-mapping.png` | console | which subnets the gateway serves — all vs selected ranges | the blast radius of the gateway |
+| 07 | `07-nat-ip-allocation.png` | console | automatic vs manual NAT IP allocation | automatic is a different billing and audit story from reserved IPs |
+| 08 | `08-nat-logging-and-ports.png` | console | logging (translations and errors), min ports per VM, timeouts | logging off by default is how egress becomes unauditable |
+| 09 | `09-nat-created.png` | console | the gateway in the Cloud NAT list, status Running | the deploy landed |
+| 10 | `10-egress-now-open.png` | terminal | the same two hosts, **both 200** | **the gap** — NAT gave the whole internet, not an approved subset |
+| 11 | `11-proxy-only-subnet.png` | console | subnet create form, Purpose = **Regional Managed Proxy** | the one field people get wrong; SWP cannot exist without it |
+| 12 | `12-create-security-policy.png` | console | gateway security policy create screen | the policy is a separate object from the proxy |
+| 13 | `13-policy-rule-form.png` | console | rule: priority, action **Allow**, session matcher on one host | this rule *is* the egress control |
+| 14 | `14-swp-gateway-form.png` | console | SWP gateway: network, subnet, proxy-only subnet, port, policy | where all the pieces are joined |
+| 15 | `15-swp-created.png` | console | the gateway with its address, status Active | the control is live |
+| 16 | `16-egress-through-proxy.png` | terminal | approved host 200, unapproved host refused by policy | **the post** — same two requests, now different answers |
+| 17 | `17-denial-in-logs.png` | console | Logs Explorer showing the refused request | the refusal is auditable, which the NAT path never was |
+| 18 | `18-nat-gone.png` | console | Cloud NAT page, empty again | teardown, asked of the service rather than of `destroy` |
+| 19 | `19-swp-gone.png` | console | SWP gateways page, empty | the expensive one is really gone |
+| 20 | `20-cost.png` | billing export | what the stack actually cost | **cost slot — exempt**; charges settle about a day later |
+
+---
+
+## Ordering that cannot be swapped
+
+Asked of every adjacent pair: *if these were photographed the other way round,
+could the first still be taken?*
+
+**02 before 04.** Once the router and gateway exist, the empty Cloud NAT page
+is gone. There is no "show me what this looked like before" in the console.
+
+**03 before 09.** The failing `curl` is only reproducible while there is no
+route out. After the NAT gateway is Running, the same command returns 200 and
+the before state cannot be recovered without deleting the gateway.
+
+**10 before 12.** This is the one that matters. Slot 10 is the whole premise —
+NAT open, *unapproved* host reachable. The moment a gateway security policy is
+enforcing, the same request is refused, and the only way back to slot 10's
+state is to tear the control down. **Capture 10 immediately after the NAT
+apply, before any proxy work starts.**
+
+**18 and 19 after everything.** Obvious, but stated so the teardown figures are
+not taken from a stale tab showing a list that happened to be empty earlier.
+
+---
+
+## CLI slots, and why each one is not a console figure
+
+Three of twenty. Each caption will carry its reason, in one sentence:
+
+- **03, 10, 16** — all the same reason: no console screen shows the result of a
+  request to a named host. The measurement *is* a request and its status code,
+  and the honest surface for that is a terminal.
+
+Everything else in this week is a form with fields in it, and is a console
+figure. If any of 04–15 turns out to have no console surface, that is a finding
+and the caption says so rather than quietly becoming a `gcloud` line.
+
+---
+
+## Perishable, and when each is captured
+
+| Slot | Captured |
+| --- | --- |
+| 02 | before the router is created |
+| 03 | before the NAT gateway is created |
+| 10 | immediately after the NAT apply, before any proxy object exists |
+
+`docs/evidence/_deployed.txt` is written at each apply so
+`check_capture_timing.py` can time these against it.
+
+---
+
+## Not a figure
+
+- **The Terraform.** It builds the environment and a reader can run it
+  unchanged; it is not what the lab teaches. Linked, not screenshotted.
+- **The HCP run list.** One deploy figure is enough, and this week's subject is
+  the console forms rather than the pipeline. Week 02 is the pipeline week.
+- **The firewall rules.** Nothing in this week turns on them, and a rule list
+  shows no idea.
