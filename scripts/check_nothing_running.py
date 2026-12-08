@@ -51,6 +51,16 @@ BILLABLE = [
     "run.googleapis.com/Service",
     "cloudfunctions.googleapis.com/Function",
     "file.googleapis.com/Instance",
+    # Secure Web Proxy. Added 2026-12-07, BEFORE Week 16 deploys one, because
+    # at $1.25/hour it is by far the most expensive thing this lab can create
+    # - ~893x the Cloud NAT gateway - and until now the sweep that proves
+    # nothing is running could not see one at all.
+    #
+    # The type string is verified, not guessed: Cloud Asset Inventory REJECTS
+    # an unknown type with INVALID_ARGUMENT, and search() turns any non-zero
+    # exit into a failure. So a typo here fails loudly rather than quietly
+    # reporting a clean org. Checked against the live API on 2026-12-07.
+    "networkservices.googleapis.com/Gateway",
 ]
 
 # Free, and present in a healthy org - so a good control question.
@@ -162,6 +172,21 @@ def self_test():
     fake([{"n": 1}], [{"assetType": "compute.googleapis.com/Instance",
                        "displayName": "leftover-vm"}])
     cases.append(("a surviving VM -> fail", exit_code(), 1))
+
+    # The expensive one. A Secure Web Proxy gateway left up costs more per day
+    # than every week of this lab has cost in total.
+    #
+    # TWO cases, because the obvious one is DEAD on its own. fake() injects the
+    # billable list directly and never consults BILLABLE, so "a gateway in the
+    # results is reported" stays green even with the type deleted from the
+    # list - which is precisely the bug being fixed. The membership assertion
+    # below is the one that actually fails when the type goes missing.
+    fake([{"n": 1}], [{"assetType": "networkservices.googleapis.com/Gateway",
+                       "displayName": "wk16-swp"}])
+    cases.append(("a surviving Secure Web Proxy gateway -> fail",
+                  exit_code(), 1))
+    cases.append(("the Secure Web Proxy type is actually queried",
+                  int("networkservices.googleapis.com/Gateway" in BILLABLE), 1))
 
     # The one that matters: a blind search must never read as good news.
     fake([], [])
