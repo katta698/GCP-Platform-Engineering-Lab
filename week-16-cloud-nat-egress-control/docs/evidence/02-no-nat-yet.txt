@@ -1,0 +1,8 @@
+# captured 2026-12-08T03:28:26Z
+# Corroborates the console screenshot 02-no-nat-yet.png: the Cloud NAT page
+# is empty because there is genuinely no router and no NAT gateway. Recorded
+# while that is still true - stage 2 creates both.
+
+$ gcloud compute routers list --project=katta698-gcp-net-hub
+  Listed 0 items.
+  (no rows = no Cloud Router, so no NAT gateway can exist)
