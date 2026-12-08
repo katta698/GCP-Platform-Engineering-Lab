@@ -1,0 +1,14 @@
+{
+  "legend": [
+    "Name, marked required.",
+    "Network, required — the VPC whose traffic this router will serve.",
+    "Region, required. A Cloud Router is regional, and the NAT gateway it carries can only serve subnets in the same region.",
+    "Cloud Router ASN, and note it carries no asterisk. BGP fields are optional, because a router used only to hang a NAT gateway off never peers with anything."
+  ],
+  "marks": [
+    {"n": 1, "at": [1103, 799], "arrow": "right"},
+    {"n": 2, "at": [1103, 1110], "arrow": "right"},
+    {"n": 3, "at": [1103, 1228], "arrow": "right"},
+    {"n": 4, "at": [1103, 1351], "arrow": "right"}
+  ]
+}

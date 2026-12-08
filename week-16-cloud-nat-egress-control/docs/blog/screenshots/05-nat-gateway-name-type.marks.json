@@ -1,0 +1,42 @@
+{
+  "legend": [
+    "Gateway name, the only required field visible before the router section.",
+    "NAT type Public, and it is pre-selected. The default on this form is the internet-facing one.",
+    "Private is the same form and a different product: it translates to other private ranges rather than the internet, and bills at $0.045/hr against Public's $0.0014 \u2014 a 32x difference decided by this radio button.",
+    "The Cloud Router the gateway attaches to. Region and router stay greyed out until a network is chosen, which is why the router has to exist first."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1103,
+        564
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        775,
+        773
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        783,
+        833
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 4,
+      "at": [
+        1103,
+        1288
+      ],
+      "arrow": "right"
+    }
+  ]
+}

@@ -216,6 +216,47 @@ def dismiss_panels(page) -> None:
     page.wait_for_timeout(1200)
 
 
+def scroll_by(page, px: int) -> None:
+    """Scroll the console's real scroll container, not the window.
+
+    page.mouse.wheel() scrolls whatever is under the pointer, and the Cloud
+    console puts its content in an inner element with its own overflow - so a
+    wheel event over the page margin does nothing at all and the capture comes
+    back identical to the unscrolled one. Looking like it worked is the
+    problem: two different form sections silently become the same screenshot.
+
+    Finds the tallest scrollable element and scrolls that, falling back to the
+    window. Reports what it did so a no-op is visible rather than assumed.
+    """
+    moved = page.evaluate(
+        """(px) => {
+            const cands = [document.scrollingElement, document.body];
+            for (const el of document.querySelectorAll('*')) {
+                if (el.scrollHeight > el.clientHeight + 40) {
+                    const st = getComputedStyle(el).overflowY;
+                    if (st === 'auto' || st === 'scroll') cands.push(el);
+                }
+            }
+            let best = null, bestH = 0;
+            for (const el of cands) {
+                if (!el) continue;
+                const h = el.scrollHeight - el.clientHeight;
+                if (h > bestH) { best = el; bestH = h; }
+            }
+            if (!best) return 0;
+            const before = best.scrollTop;
+            best.scrollTop = before + px;
+            return best.scrollTop - before;
+        }""",
+        px,
+    )
+    page.wait_for_timeout(1500)
+    if not moved:
+        print("NOTE: --scroll-px moved nothing; the page may not be scrollable.")
+    else:
+        print("scrolled %d px" % moved)
+
+
 def park_cursor(page) -> None:
     """Move the pointer somewhere harmless and wait for tooltips to fade.
 
@@ -431,6 +472,17 @@ def main() -> None:
     ap.add_argument("--goto-timeout", type=int, default=60000)
     ap.add_argument("--full-page", action="store_true")
     ap.add_argument(
+        "--scroll-px",
+        type=int,
+        default=0,
+        help=(
+            "Scroll the page down this many pixels before capturing. A console "
+            "form is one long page and its sections are separate decisions a "
+            "reader makes; without this every form slot would be the same shot "
+            "of the top, or one unreadably tall full-page image."
+        ),
+    )
+    ap.add_argument(
         "--dismiss-panels",
         action="store_true",
         help="Close console side panels (the Learn drawer) before capturing.",
@@ -542,6 +594,9 @@ def main() -> None:
 
             if args.dismiss_panels:
                 dismiss_panels(page)
+
+            if args.scroll_px:
+                scroll_by(page, args.scroll_px)
 
             if args.expand_tree:
                 expand_tree(page)

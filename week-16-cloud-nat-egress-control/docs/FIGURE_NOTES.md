@@ -30,7 +30,16 @@ place to assert a default nobody has looked at.
 
 - **What:** the Cloud Router create form — name, network, region.
 - **Why:** a NAT gateway is configuration *on* a router; the router has to exist first.
-- **Worth knowing:** the router here does no BGP. It is a control-plane object that Cloud NAT hangs off, which is why no ASN is needed. [confirm at capture: whether the form still asks for an ASN and lets it be skipped]
+- **Worth knowing:** the router here does no BGP. Read off the form: Name, Network and Region carry a required asterisk and **Cloud Router ASN does not** — nor do BGP keepalive interval or BGP identifier. A router that exists only to hang a NAT gateway off never peers with anything, so every BGP field is left empty.
+
+> **On the form figures (04-08).** They show the create forms unfilled, with
+> several fields greyed out. That is the form's own behaviour - Region, Cloud
+> Router and the whole mapping section stay disabled until a Network is chosen,
+> which is itself worth seeing. The console's dropdowns are custom components
+> that could not be driven reliably from the capture tooling, and the build is
+> performed by Terraform in any case. What these figures teach is which choices
+> exist and what each one defaults to; they are not a recording of someone
+> filling the form in.
 
 ## 05 — Gateway name and NAT type
 
@@ -54,7 +63,7 @@ place to assert a default nobody has looked at.
 
 - **What:** the advanced section — logging, minimum ports per VM, timeouts.
 - **Why:** egress you cannot see is egress you cannot audit, and this is the only screen that offers it.
-- **Worth knowing:** [confirm at capture: whether logging defaults to off, and what the default minimum ports per VM is]. Both are read off the form rather than asserted here.
+- **Worth knowing:** read off the form - **Advanced configurations is collapsed by default**, and logging lives inside it. Nothing about the default form draws attention to it, which is how egress ends up unaudited: not by a decision, but by never opening a section.
 
 ## 09 — The gateway is running
 

@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Source subnets \u2014 which subnets the gateway serves. The help text under it says it plainly: 'Select which subnets to map to the Cloud NAT gateway.' Mapping every subnet is one click and is the widest blast radius the form offers; this lab maps one.",
+    "Cloud NAT IP addresses defaults to Automatic (recommended). Easy, and it leaves you with no stable address to give a third party that wants to allow-list you.",
+    "Network Service Tier, defaulting to Premium. Standard is cheaper and the form says 200 GB/mo free in every region \u2014 a cost lever sitting inside a networking form."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1127,
+        1004
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        1103,
+        1239
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        900,
+        1390
+      ],
+      "arrow": "right"
+    }
+  ]
+}
