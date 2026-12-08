@@ -1,0 +1,7 @@
+# captured 2026-12-08T03:59:20Z
+# HCP Terraform run history for workspace gcp-week-16, read through the
+# API with Terraform's own token. Corroborates figure 21.
+
+created (UTC)          status       applied?   message
+2026-12-08T03:28:45    applied      yes        Triggered via CLI
+2026-12-08T03:19:53    applied      yes        Triggered via CLI
