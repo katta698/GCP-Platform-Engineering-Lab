@@ -42,7 +42,7 @@ column says otherwise**, and every CLI slot carries its one-sentence reason.
 | 05 | `05-nat-gateway-name-type.png` | console | NAT gateway form: name, NAT type **Public**, router | Public vs Private NAT is the first real choice |
 | 06 | `06-nat-subnet-mapping.png` | console | which subnets the gateway serves — all vs selected ranges | the blast radius of the gateway |
 | 07 | `07-nat-ip-allocation.png` | console | automatic vs manual NAT IP allocation | automatic is a different billing and audit story from reserved IPs |
-| 08 | `08-nat-logging-and-ports.png` | console | logging (translations and errors), min ports per VM, timeouts | logging off by default is how egress becomes unauditable |
+| 08 | `08-nat-logging-and-ports.png` | console | logging (translations and errors), min ports per VM, timeouts | whether logging is on by default is read off this form, not asserted; egress you cannot see is egress you cannot audit |
 | 09 | `09-nat-created.png` | console | the gateway in the Cloud NAT list, status Running | the deploy landed |
 | 10 | `10-egress-now-open.png` | terminal | the same two hosts, **both 200** | **the gap** — NAT gave the whole internet, not an approved subset |
 | 11 | `11-proxy-only-subnet.png` | console | subnet create form, Purpose = **Regional Managed Proxy** | the one field people get wrong; SWP cannot exist without it |
@@ -57,6 +57,29 @@ column says otherwise**, and every CLI slot carries its one-sentence reason.
 | 20 | `20-cost.png` | billing export | what the stack actually cost | **cost slot — exempt**; charges settle about a day later |
 
 ---
+
+## Correction, 2026-12-07 — a state the plan asked for and the build could not reach
+
+The first version of this plan passed its own swap test and was still wrong.
+
+Slot 03 needs the probe to **exist** and the NAT to **not exist**. The
+Terraform created both in one apply, so that state never existed and the
+week could not have produced its own before picture. Caught before deploying,
+by re-reading the slots against the applies rather than against each other.
+
+The fix is a third apply boundary, `enable_nat`:
+
+| Apply | Flags | Creates | Figures it makes possible |
+| --- | --- | --- | --- |
+| — | — | nothing | 02 (Cloud NAT page genuinely empty) |
+| 1 | both false | probe, IAP firewall | 01, 03 |
+| 2 | `enable_nat` | router, NAT gateway | 04–10 |
+| 3 | `enable_proxy` | proxy-only subnet, policy, SWP gateway | 11–17 |
+
+**The lesson, recorded because the plan read perfectly well without it:** "can
+these two slots be swapped?" and "does this slot's state ever exist?" are
+different questions. The swap test checks the order of states that exist. It
+says nothing about a state the build never enters.
 
 ## Ordering that cannot be swapped
 

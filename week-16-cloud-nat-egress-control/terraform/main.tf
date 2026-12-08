@@ -5,18 +5,25 @@
  * control. It gives a workload with no external IP a way out; it does not
  * decide where that workload may go. The control is a proxy with a policy.
  *
- * TWO APPLIES, ON PURPOSE. `enable_proxy` defaults to false.
+ * THREE APPLIES, ON PURPOSE. Both flags default to false.
  *
- *   apply 1  (enable_proxy = false)  router + NAT + probe
- *   apply 2  (enable_proxy = true)   proxy-only subnet, policy, SWP gateway
+ *   apply 1  (both false)      probe only
+ *   apply 2  (enable_nat)      + router + NAT gateway
+ *   apply 3  (enable_proxy)    + proxy-only subnet, policy, SWP gateway
  *
- * This is not tidiness. The measurement that carries the week — NAT open, an
- * UNAPPROVED host reachable — stops being reproducible the moment a gateway
- * security policy is enforcing. Capturing it requires a state in which the
- * NAT exists and the proxy does not, so the configuration has to be able to
- * express that state. A single apply would make the week's own evidence
- * impossible to collect, which is the figure-plan constraint expressed as
- * code rather than as a comment nobody reads.
+ * This is not tidiness. Each boundary exists because a figure needs a state
+ * that only exists between two of them:
+ *
+ *   "egress fails"    needs the probe to EXIST and the NAT to NOT exist
+ *   "egress is open"  needs the NAT to exist and the proxy to NOT exist
+ *
+ * The first of those was missed when this file was first written. The probe
+ * and the NAT were created in one apply, so the state the measurement starts
+ * from never existed and the week could not have produced its own before
+ * picture. The figure plan had asked whether any PAIR of slots could be
+ * swapped, and never asked whether each state was reachable at all. Both
+ * questions have to be asked; the second is the easier to miss, because a
+ * plan that fails it still reads perfectly well.
  *
  * COST. The Secure Web Proxy gateway bills at $1.25/hour — about 893x the
  * Cloud NAT gateway, and the most expensive resource this lab has created.
@@ -41,6 +48,7 @@ locals {
     managed-by = "terraform"
   }
   proxy = var.enable_proxy ? 1 : 0
+  nat   = var.enable_nat ? 1 : 0
 }
 
 resource "google_project_service" "compute" {
@@ -116,13 +124,14 @@ resource "google_compute_firewall" "iap_ssh" {
 }
 
 # ---------------------------------------------------------------------------
-# Apply 1 — Cloud NAT
+# Apply 2 — Cloud NAT
 #
 # A NAT gateway is configuration ON a router, so the router comes first. It
 # runs no BGP here; it is the object the gateway attaches to.
 # ---------------------------------------------------------------------------
 
 resource "google_compute_router" "nat" {
+  count   = local.nat
   name    = "wk16-router"
   project = var.project_id
   region  = var.region
@@ -132,10 +141,11 @@ resource "google_compute_router" "nat" {
 }
 
 resource "google_compute_router_nat" "nat" {
+  count   = local.nat
   name    = "wk16-nat"
   project = var.project_id
   region  = var.region
-  router  = google_compute_router.nat.name
+  router  = google_compute_router.nat[0].name
 
   # Public NAT. The other value on this field is Private NAT, which is a
   # different product at $0.045/hr against this one's $0.0014 - a 32x
@@ -160,7 +170,7 @@ resource "google_compute_router_nat" "nat" {
 }
 
 # ---------------------------------------------------------------------------
-# Apply 2 — the control
+# Apply 3 — the control
 #
 # Everything below exists only when enable_proxy = true.
 # ---------------------------------------------------------------------------

@@ -49,8 +49,14 @@ variable "unapproved_host" {
   default     = "neverssl.com"
 }
 
+variable "enable_nat" {
+  description = "FALSE for apply 1 (probe only), TRUE from apply 2. Separate from enable_proxy because the 'egress fails' measurement needs the probe to exist while the NAT does not - a state that cannot exist if one apply creates both."
+  type        = bool
+  default     = false
+}
+
 variable "enable_proxy" {
-  description = "FALSE for apply 1 (router, NAT, probe). TRUE for apply 2 (proxy-only subnet, policy, SWP gateway). Two applies on purpose: the measurement that carries the week needs a state where NAT exists and the proxy does not. The gateway bills at $1.25/hour while this is true."
+  description = "FALSE until the NAT figures are captured, TRUE for apply 3. The 'egress is open' measurement needs the NAT to exist while the proxy does not. The gateway bills at $1.25/hour while this is true."
   type        = bool
   default     = false
 }

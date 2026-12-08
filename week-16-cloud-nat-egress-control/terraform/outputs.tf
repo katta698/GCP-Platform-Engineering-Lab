@@ -4,8 +4,8 @@ output "probe" {
 }
 
 output "nat_gateway" {
-  description = "The Cloud NAT gateway. Its existence is what opens egress."
-  value       = google_compute_router_nat.nat.name
+  description = "The Cloud NAT gateway. Its existence is what opens egress. Empty before apply 2."
+  value       = var.enable_nat ? google_compute_router_nat.nat[0].name : ""
 }
 
 output "swp_address" {
