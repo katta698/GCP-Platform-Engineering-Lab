@@ -1,0 +1,4 @@
+# captured 2026-12-08T04:07:54Z
+$ gcloud compute ssh wk16-probe --zone=us-central1-a --project=katta698-gcp-net-hub --tunnel-through-iap --quiet --command='for h in example.com neverssl.com; do printf "%-16s -> %s\n" "$h" "$(curl -s -o /dev/null --max-time 15 -w "%{http_code}" --proxy http://10.20.0.11:443 http://$h/)"; done' 2>/dev/null
+example.com      -> 200
+neverssl.com     -> 403

@@ -162,6 +162,22 @@ resource "google_compute_router_nat" "nat" {
     source_ip_ranges_to_nat = ["ALL_IP_RANGES"]
   }
 
+  # The proxy-only subnet needs NAT too, and finding that out is the week's
+  # second lesson about this field.
+  #
+  # With only the workload subnet mapped, the Secure Web Proxy could REFUSE a
+  # request - 403, generated locally - and could not FULFIL one: the approved
+  # host came back 000, a connection that never opened, because the proxy
+  # itself had no way to the internet. A control that can only say no looks
+  # like it is working right up until you test the allow rule.
+  dynamic "subnetwork" {
+    for_each = local.proxy == 1 ? [1] : []
+    content {
+      name                    = google_compute_subnetwork.proxy_only[0].self_link
+      source_ip_ranges_to_nat = ["ALL_IP_RANGES"]
+    }
+  }
+
   # Egress you cannot see is egress you cannot audit. Both kinds of event.
   log_config {
     enable = true
@@ -217,15 +233,25 @@ resource "google_network_security_gateway_security_policy_rule" "allow_one" {
 }
 
 resource "google_network_services_gateway" "swp" {
-  count      = local.proxy
-  name       = "wk16-swp"
-  project    = var.project_id
-  location   = var.region
-  type       = "SECURE_WEB_GATEWAY"
-  ports      = [443]
-  scope      = "wk16"
-  network    = var.network_self_link
-  subnetwork = var.subnetwork_self_link
+  count    = local.proxy
+  name     = "wk16-swp"
+  project  = var.project_id
+  location = var.region
+  type     = "SECURE_WEB_GATEWAY"
+  ports    = [443]
+  scope    = "wk16"
+  # RELATIVE names, not self-links. The provider documents these as
+  # "projects/*/global/networks/*", and passing the full
+  # https://www.googleapis.com/compute/v1/... form makes the API's membership
+  # check fail with a message that is actively misleading:
+  #
+  #   provided subnetwork .../dev-us-central1 is not part of network .../hub
+  #
+  # Both resources ARE in that network - gcloud confirms the subnet's network
+  # field is byte-identical to the one passed. The complaint is about the form
+  # of the identifier, not about the topology it describes.
+  network    = "projects/${var.project_id}/global/networks/${var.network}"
+  subnetwork = "projects/${var.project_id}/regions/${var.region}/subnetworks/${var.subnetwork}"
 
   gateway_security_policy = google_network_security_gateway_security_policy.egress[0].id
 
