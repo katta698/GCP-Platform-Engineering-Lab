@@ -169,7 +169,7 @@ remains here is everything that needs a VPC to already exist.
 | [Week 13](./week-13-hybrid-connectivity) | HA VPN and BGP between two VPCs | HA VPN, Cloud Router, BGP | ✅ Complete |
 | [Week 14](./week-14-private-service-connect) | Private access to Google APIs for a workload with no internet route | Private Service Connect endpoints, Private Google Access | ✅ Complete |
 | [Week 15](./week-15-global-load-balancing) | A WAF in front of a service that is also reachable directly | Global external ALB, Cloud Armor, Cloud CDN, Compute Engine MIG | ✅ Complete |
-| [Week 16](./week-16-cloud-nat-egress-control) | Cloud NAT and egress control | Cloud NAT, Secure Web Proxy, Cloud Router | 🔨 In progress |
+| [Week 16](./week-16-cloud-nat-egress-control) | Cloud NAT and egress control | Cloud NAT, Secure Web Proxy, Cloud Router | ✅ Complete |
 | Week 17 | Cloud DNS: private and split-horizon | Cloud DNS, peering, forwarding | 📅 Planned |
 | Week 18 | Network observability | VPC Flow Logs, Network Intelligence Center, Cloud Network Insights | 📅 Planned |
 | Week 19 | VPC Service Controls perimeter | VPC-SC, Access Context Manager | 📅 Planned |
@@ -699,5 +699,24 @@ evidence attached.
 - Legacy health checks are **not** deprecated and would have worked here, which is the trap: they cannot be converted later.
 - **Cost $0.01** (net $0.012604). Two-thirds of it is the global forwarding rule, not the WAF — edge protection is cheap, the load balancer you need to host it is not. Cloud CDN billed $0.000016 of cache lookups while caching nothing.
 
-- **Blog:** https://jayanthkatta.com
+-
+
+## Week 16 — A NAT gateway is not an egress control
+
+**The story:** Give a VM with no external IP a way to the internet, then show that a way out is not a decision about where it may go.
+
+**What it builds:**
+- One e2-micro probe with no external IP, reachable only through IAP
+- A Cloud Router and a Public Cloud NAT gateway, logging on, mapped to named subnets
+- A proxy-only subnet, a gateway security policy and one allow rule
+- A Secure Web Proxy gateway joining them
+
+**Resources:** 11 | **Blog:** https://jayanthkatta.com/blog/week-16-cloud-nat-egress-control/
+
+**Key lessons:**
+- **A NAT gateway is a connectivity device, not a control.** Measured: 000/000 with no NAT, **200/200** with it including a host nobody approved, **200/403** through the proxy. The gateway never decided anything.
+- **A proxy with no route out can refuse but not fulfil.** The first run gave 403 for the unapproved host and **000 for the approved one** - the proxy-only subnet was missing from the NAT's subnet list. A control that can only say no looks healthy until the allow rule is tested.
+- **The announced TCP `TIME_WAIT` default has not arrived.** The release note says 120s → 30s for gateways created after 2026-09-30; one created 2026-12-08 reports `tcpTimeWaitTimeoutSec: 120`, and the console form agrees.
+- **Secure Web Proxy rejects full self-links** on `network` and `subnetwork`, failing with "subnetwork is not part of network" when it demonstrably is. It wants the relative form.
+- Cloud NAT logging defaults to **No logging**, inside a collapsed Advanced section. Egress goes unaudited by nobody opening it. **Blog:** https://jayanthkatta.com
 - **AWS lab:** https://github.com/katta698/AWS-Platform-Engineering-Lab
