@@ -1,0 +1,8 @@
+{
+  "legend": [
+    "No gateway exists yet, so Get started is the only action on the page. The left-hand nav and the title already say where this is, and a badge pointing at the nav item could not be placed without its arrow crossing the row's own label."
+  ],
+  "marks": [
+    {"n": 1, "at": [1259, 856], "arrow": "below"}
+  ]
+}

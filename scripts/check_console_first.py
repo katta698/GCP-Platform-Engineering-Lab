@@ -100,6 +100,45 @@ def is_terminal_figure(plan_text: str, png: str) -> bool:
     return False
 
 
+# The accent annotate.py draws badges and arrows in.
+ACCENT = (255, 153, 0)
+
+
+def annotation_covers_text(png: Path, raw: Path):
+    """Pixels where the annotation was painted over text in the original.
+
+    Returns None when it cannot be measured (missing Pillow, size mismatch),
+    which the caller reports rather than treats as clean.
+
+    This is the one check on the whole rule that looks at the real output.
+    annotate.py's placement search rejects anything that scores dirty, but
+    when NO placement scores clean it returns its least-bad option and draws
+    it anyway - so a dense console sidebar silently produces exactly the thing
+    the rule forbids. Measured on the first console figure of Week 16: a badge
+    pointing at a nav item clipped the menu row beneath it, because every
+    placement far enough out to seat the badge had to drag its arrow back
+    across that row's own label. The fix was to drop the badge, which is a
+    judgement a checker cannot make - but noticing is not.
+    """
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        return None
+    try:
+        a = np.asarray(Image.open(png).convert("RGB"), dtype=np.int16)
+        r = np.asarray(Image.open(raw).convert("RGB"), dtype=np.int16)
+    except Exception:                                           # noqa: BLE001
+        return None
+    if a.shape != r.shape:
+        return None
+    lum = 0.299 * r[:, :, 0] + 0.587 * r[:, :, 1] + 0.114 * r[:, :, 2]
+    was_text = lum < 140
+    is_accent = ((a[:, :, 0] == ACCENT[0]) & (a[:, :, 1] == ACCENT[1])
+                 & (a[:, :, 2] == ACCENT[2]))
+    return int((was_text & is_accent).sum())
+
+
 def check_week(week: Path, report) -> int:
     """Append problems for one week. Returns the number found."""
     name = week.name
@@ -167,6 +206,17 @@ def check_week(week: Path, report) -> int:
             problems.append("%s has no %s - annotation is destructive and the "
                             "console page cannot be re-photographed after "
                             "teardown" % (png, raw.name))
+        else:
+            covered = annotation_covers_text(img, raw)
+            if covered is None:
+                problems.append("%s could not be compared against its raw "
+                                "capture - treat as unchecked, not as clean"
+                                % png)
+            elif covered > 0:
+                problems.append("%s: the annotation covers %d pixel(s) of text "
+                                "that is legible in %s. Move the mark, or drop "
+                                "it if no placement is clean."
+                                % (png, covered, raw.name))
 
     for p in problems:
         report.append("  [FAIL] %-34s %s" % (name, p))
@@ -227,14 +277,27 @@ def self_test() -> int:
             (w / "docs" / "UNUSED.txt").write_text(kw["unused"],
                                                    encoding="utf-8")
         s = w / "docs" / "blog" / "screenshots"
+        # Real PNGs, not b"x". The covers-text comparison needs two images it
+        # can actually open; a placeholder byte makes it answer "could not
+        # measure", which the checker reports - correctly - as unchecked.
+        from PIL import Image, ImageDraw
+        def _img(path, accent_over_text=False):
+            im = Image.new("RGB", (120, 60), (255, 255, 255))
+            d = ImageDraw.Draw(im)
+            d.rectangle([10, 20, 70, 40], fill=(20, 20, 20))     # "text"
+            if accent_over_text:
+                d.rectangle([30, 25, 50, 35], fill=ACCENT)       # badge on it
+            im.save(path)
         for f in kw.get("files", ["01-form.png", "01-form.marks.json",
                                   "01-form.raw.png"]):
             if f.endswith(".marks.json"):
                 (s / f).write_text(kw.get("marks_body",
                                           '{"marks":[{"n":1,"at":[1,2]}]}'),
                                    encoding="utf-8")
+            elif f.endswith(".raw.png"):
+                _img(s / f)
             else:
-                (s / f).write_bytes(b"x")
+                _img(s / f, accent_over_text=kw.get("covers_text", False))
         return w
 
     GOOD_NOTES = ("## 01 — The form\n- **What:** the screen.\n"
@@ -258,6 +321,10 @@ def self_test() -> int:
          1, "a marks file that declares no marks"),
         (build(notes=GOOD_NOTES, marks_body="{not json"),
          1, "a marks file that is not valid JSON"),
+        # The rule everyone states and nothing measured: a badge or its arrow
+        # must never cover text.
+        (build(notes=GOOD_NOTES, covers_text=True),
+         1, "an annotation drawn over text"),
         # A terminal card has no control to point at, so it is exempt from the
         # sidecars -- but NOT from needing a note.
         (build(plan="| # | File | Method |\n| --- | --- | --- |\n"

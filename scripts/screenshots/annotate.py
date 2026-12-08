@@ -35,6 +35,7 @@ Defaults to left. `say` is optional; it is drawn beside the badge.
 """
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import os
@@ -170,8 +171,22 @@ def _place(img, at, wanted, caption_size, dark=False):
     return best
 
 
-def annotate(img, marks):
-    """Return a new image with every mark drawn on it."""
+def annotate(img, marks, captions=True):
+    """Return a new image with every mark drawn on it.
+
+    `captions=False` draws the numbered badges and their arrows and leaves the
+    text to the post. Two reasons, both learned on the first console-first
+    figure:
+
+      * A console sidebar is dense enough that no caption placement scores
+        clean, and `_place` then returns its least-bad option - which drew a
+        caption across the menu item below the one it pointed at.
+      * A 19px caption baked into a 2800px screenshot is unreadable on a phone,
+        which is where these get reviewed.
+
+    The legend is still committed in the marks file, so the text and the figure
+    cannot drift; it is rendered next to the figure rather than inside it.
+    """
     out = img.convert("RGB").copy()
     d = ImageDraw.Draw(out)
     dark = _dark_background(img)
@@ -180,7 +195,7 @@ def annotate(img, marks):
 
     for m in marks:
         at = tuple(m["at"])
-        say = m.get("say")
+        say = m.get("say") if captions else None
         tb = d.textbbox((0, 0), say, font=say_font) if say else None
         cap_wh = (tb[2] - tb[0], tb[3] - tb[1]) if tb else None
         (cx, cy), side = _place(img.convert("RGB"), at, m.get("arrow"),
@@ -278,7 +293,13 @@ def main():
         return self_test()
     if len(sys.argv) < 3:
         return print(__doc__) or 2
-    png, marks_path = sys.argv[1], sys.argv[2]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("png")
+    ap.add_argument("marks")
+    ap.add_argument("--no-captions", action="store_true",
+                    help="Badges and arrows only; the legend goes in the post.")
+    args = ap.parse_args()
+    png, marks_path = args.png, args.marks
     spec = json.load(io.open(marks_path, encoding="utf-8"))
     marks = apply_legend(spec)
 
@@ -290,7 +311,7 @@ def main():
         Image.open(png).save(raw)
         print("kept the unannotated capture at %s" % os.path.basename(raw))
 
-    out = annotate(Image.open(raw), marks)
+    out = annotate(Image.open(raw), marks, captions=not args.no_captions)
     out.save(png)
     print("annotated %s with %d mark(s)" % (png, len(marks)))
     return 0
@@ -369,6 +390,10 @@ def self_test():
         # Scoring only the badge let a mark sit in whitespace and draw its
         # arrow back across a block of text to reach the target.
         ("an arrow is not dragged across text", crossed_hit == 0),
+        ("captions can be suppressed entirely",
+         _accent_in(annotate(busy, [{"n": 1, "at": [200, 150], "arrow": "left",
+                                     "say": "x" * 60}], captions=False),
+                    (40, 120, 190, 180)) == 0),
         ("legend text reaches the mark", leg[0].get("say") == "first thing"),
         ("a per-mark say overrides the legend", leg[1].get("say") == "kept"),
     ]
