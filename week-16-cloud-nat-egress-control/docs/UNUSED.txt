@@ -46,8 +46,18 @@ RETIRED - merged into another slot.
       destroy, in the same way the cost slot cannot exist until the charges
       post. Capturing them before teardown would be capturing a lie.
 
+RETIRED - the cost slot, closed 2026-12-08 rather than captured.
+
   20-cost.png
-      The cost slot. Charges settle about a day after teardown.
+      The charges were read from the billing export: net $0.256611, which is
+      $0.26. The query, the SKU breakdown, the daily Cloud Monitoring baseline
+      that is NOT this week, and the duration the bill implies are all in
+      docs/evidence/20-cost.txt.
+
+      Retired rather than captured, on the same reasoning as Weeks 13, 14 and
+      15: a screenshot of a BigQuery result is weaker evidence than the figure
+      and the query together. A reader cannot check an image; they can re-run
+      a query.
 
   21-hcp-apply.png  -> CAPTURED and renumbered to 08-hcp-apply.png
       Was blocked, not deferred. Google refuses OAuth in a browser started with

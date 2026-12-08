@@ -20,9 +20,29 @@ giving it a way out is not the same as deciding where it may go.
 | SWP data processing | $0.0193/GiB | |
 | e2-micro probe, no external IP | free tier | `us-central1` |
 
-The proxy was up for about **25 minutes**. **Measured cost: not yet read** —
-the billing export is read the day after teardown, because Week 13's returned
-two different totals forty minutes apart on the day itself.
+**Measured cost: $0.26** (net $0.256611), from the billing export for usage
+day 2026-12-08. Full breakdown in `docs/evidence/20-cost.txt`.
+
+| What it actually cost | Net |
+| --- | --- |
+| Secure Web Proxy gateway | $0.251736 |
+| Cloud NAT IP usage | $0.003809 |
+| Cloud NAT gateway uptime | $0.001066 |
+| e2-micro probe | charged $0.0076, free-tier discounted → $0 |
+| Network Intelligence Center | charged $0.006, credited → $0 |
+
+**The proxy is 98% of the bill.** Everything else this week - the gateway, the
+router, the probe, the measurements - comes to under half a cent.
+
+**A daily baseline is NOT this week.** The usage day totals $0.46, but
+`Time series billed count` (Cloud Monitoring) bills ~$0.24 every day whether
+or not anything is deployed: $0.240865 on 2026-12-06 and $0.244304 on
+2026-12-07, both days with nothing running. Subtracting it is the difference
+between reporting $0.46 and reporting the truth.
+
+**The bill corrected an estimate.** $0.251736 at $1.25/hour is 0.20 hours -
+about **12 minutes** of proxy, not the "~25 minutes" first written here from
+memory of the session. The SKU is the authority, not the recollection.
 
 `terraform destroy` removed all 11 resources. The hub VPC and its subnets
 belong to Week 04 and were not touched.

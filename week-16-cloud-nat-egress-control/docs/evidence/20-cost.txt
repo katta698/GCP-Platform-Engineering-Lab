@@ -1,0 +1,69 @@
+# captured 2026-12-08T22:48Z — the same UTC day, with the day still open
+
+All week-16 resources were destroyed at ~04:15 UTC, so their SKUs are
+complete. The one row that is NOT complete is the Cloud Monitoring baseline,
+which is still accruing — and it is subtracted in full, so the week's figure
+does not move with it. Re-read on 2026-12-09 to confirm.
+
+The query. Note it does NOT filter `cost > 0`: the free-tier discount rows are
+NEGATIVE, and excluding them reports the VM as a cost while dropping the rows
+that cancel it.
+
+  SELECT service.description AS service,
+         sku.description     AS sku,
+         ROUND(SUM(cost),6)  AS cost,
+         ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),6) AS credits,
+         ROUND(SUM(cost)+SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),6) AS net
+  FROM `katta698-gcp-lab-seed.billing_export.gcp_billing_export_resource_v1_<suffix>`
+  WHERE DATE(usage_start_time) = "2026-12-08"
+  GROUP BY service, sku
+  HAVING cost <> 0 OR credits <> 0
+  ORDER BY net DESC
+
+Result:
+
+  service           sku                                                  cost      credits     net
+  ----------------  ---------------------------------------------------  --------  ----------  ---------
+  Networking        Networking Cloud SWP Standard Gateway                0.251736         0.0   0.251736
+  Cloud Monitoring  Time series billed count                             0.203107         0.0   0.203107
+  Compute Engine    E2 Instance Core running in Americas                 0.004949         0.0   0.004949
+  Networking        Networking Cloud NAT IP Usage                        0.003809         0.0   0.003809
+  Compute Engine    E2 Instance Ram running in Americas                  0.002657         0.0   0.002657
+  Networking        Networking Cloud Nat Gateway Uptime                  0.001066         0.0   0.001066
+  Networking        Network Intelligence Center Internet ... Hours       0.001600   -0.001600   0.0
+  Networking        Network Intelligence Center Network Analyzer Hours   0.002200   -0.002200   0.0
+  Networking        Network Intelligence Center Topology ... Hours       0.002200   -0.002200   0.0
+  Compute Engine    E2 Instance Ram running with free tier discount     -0.002657         0.0  -0.002657
+  Compute Engine    E2 Instance Core running free tier discount         -0.004949         0.0  -0.004949
+
+  Day total NET 0.459718
+
+A DAILY BASELINE EXISTS AND IS NOT THIS WEEK.
+  2026-12-06  Time series billed count  $0.240865   (nothing deployed)
+  2026-12-07  Time series billed count  $0.244304   (nothing deployed)
+  Cloud Monitoring bills every day regardless of this lab. Checking days when
+  the lab was empty is what makes it subtractable rather than a guess.
+
+WEEK 16 ATTRIBUTABLE = day total 0.459718 - monitoring 0.203107 = $0.256611
+
+  Networking Cloud SWP Standard Gateway           $0.251736   (98%)
+  Networking Cloud NAT IP Usage                   $0.003809
+  Networking Cloud Nat Gateway Uptime             $0.001066
+  E2 core+RAM, charged then free-tier discounted  $0
+  Network Intelligence Center, charged then credited  $0
+  TOTAL                                           $0.256611
+
+Three things worth reading off this rather than assuming:
+
+1. The proxy is 98% of the week. The NAT gateway, the router, the probe and
+   every measurement together come to under half a cent. The post's claim that
+   NAT is cheap and the control is not is a billing fact, not a framing.
+
+2. THE BILL CORRECTED AN ESTIMATE. $0.251736 / $1.25 per hour = 0.2014 h =
+   ~12 minutes of proxy. The README and post had said "~25 minutes", from
+   memory of the session rather than from the stages file. The SKU is the
+   authority.
+
+3. Network Intelligence Center bills $0.006 and credits all of it. Nothing in
+   this week switched it on; it is charged on any VPC with the API enabled.
+   "It cost nothing" and "it was not billed" are different statements.
