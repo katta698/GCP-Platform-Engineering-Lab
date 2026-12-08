@@ -211,8 +211,26 @@ def dismiss_panels(page) -> None:
                     page.wait_for_timeout(700)
         except Exception:
             continue
+    park_cursor(page)
     settle(page)
     page.wait_for_timeout(1200)
+
+
+def park_cursor(page) -> None:
+    """Move the pointer somewhere harmless and wait for tooltips to fade.
+
+    Closing the Learn drawer leaves the cursor wherever the close button was,
+    which on the Cloud console is next to the account avatar. The avatar then
+    shows an "Account: <name> (<email>)" tooltip, and it sits in the frame of
+    every figure captured afterwards. The email is masked by the redaction
+    pass, so what ships is a black bar in the corner of each screenshot --
+    tidy enough to miss in review and wrong in every one of them.
+    """
+    try:
+        page.mouse.move(8, 400)
+        page.wait_for_timeout(900)
+    except Exception:                                           # noqa: BLE001
+        pass
 
 
 def click_text(page, text: str, settle_ms: int = 6000) -> None:
@@ -570,6 +588,12 @@ def main() -> None:
                     "REFUSING TO SAVE: a personal email address is still visible "
                     f"after redaction: {', '.join(leftover)}"
                 )
+
+            # Any click above can leave the pointer hovering a control, and the
+            # console shows a tooltip under it. Parked here as well as in
+            # dismiss_panels because this is the call closest to the shot, and
+            # a tooltip raised by --click-text would otherwise survive.
+            park_cursor(page)
 
             # Checked twice on purpose. A session can lapse and redirect between
             # the first check and the save, and the screenshot is what reaches
