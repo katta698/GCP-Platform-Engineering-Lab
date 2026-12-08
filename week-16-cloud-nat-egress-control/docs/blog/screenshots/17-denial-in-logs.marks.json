@@ -1,0 +1,10 @@
+{
+  "legend": [
+    "The refusals: every request to neverssl.com logged 403, at Warning severity. The allowed requests to example.com logged 200 at Info, seconds apart on the same proxy.",
+    "enforcedGatewaySecurityPolicy appears on all six entries. The log names the policy that made the decision, which is what makes a refusal auditable rather than merely effective. The Cloud NAT path produced nothing comparable — a gateway that forwards everything has nothing to record."
+  ],
+  "marks": [
+    {"n": 1, "at": [1565, 1347], "arrow": "below"},
+    {"n": 2, "at": [600, 1301], "arrow": "below"}
+  ]
+}

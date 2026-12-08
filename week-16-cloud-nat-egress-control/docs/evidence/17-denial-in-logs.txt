@@ -1,0 +1,12 @@
+# captured 2026-12-08T14:35:51Z
+# Secure Web Proxy request log, corroborating figure 17.
+
+$ gcloud logging read 'logName=".../networkservices.googleapis.com%2Fgateway_requests"' --limit=4
+
+  TIMESTAMP                  URL                    STATUS
+  2026-12-08T04:07:53.951918Z http://neverssl.com/   403
+  2026-12-08T04:07:53.914522Z http://example.com/    200
+  2026-12-08T04:07:30.725005Z http://neverssl.com/   403
+  2026-12-08T04:07:20.723292Z http://example.com/    200
+
+# The policy is named on every entry as enforcedGatewaySecurityPolicy.
