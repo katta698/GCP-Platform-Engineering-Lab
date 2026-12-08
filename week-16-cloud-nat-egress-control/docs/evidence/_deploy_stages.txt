@@ -1,0 +1,7 @@
+# Deploy stages for this week. _deployed.txt carries the FIRST of these,
+# because it is the start of the window the perishable captures sit in and
+# check_capture_timing.py parses that file as a single timestamp.
+
+2026-12-08T03:21:15Z  stage 1  probe only
+2026-12-08T03:29:56Z  stage 2  router + NAT gateway
+2026-12-08T04:03:43Z  stage 3  proxy-only subnet, policy, SWP gateway

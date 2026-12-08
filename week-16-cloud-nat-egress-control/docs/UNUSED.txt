@@ -1,0 +1,48 @@
+Week 16 — figure slots not yet captured, and why.
+
+PENDING — capturable AFTER teardown, which is why the deployment was not held
+open for them. The Secure Web Proxy gateway bills at $1.25/hour, so every
+minute spent capturing something that does not need the deployment is money
+spent for nothing.
+
+None of the slots below is perishable. The pre-destroy gate exists to stop
+perishable evidence being lost; these are not that, and the reason is recorded
+here rather than waived silently.
+
+  07-nat-ip-allocation.png
+  11-proxy-only-subnet.png
+  12-create-security-policy.png
+  13-policy-rule-form.png
+  14-swp-gateway-form.png
+      All five are BLANK CREATE FORMS. They show which choices the console
+      offers and what each defaults to. A create form renders identically
+      whether or not the resource exists, so nothing about them depends on
+      the stack being up.
+
+  17-denial-in-logs.png
+      Cloud Logging retains the entries. The refused request happened at
+      2026-12-08T04:07Z and the log entry outlives the gateway that wrote it.
+
+  18-nat-gone.png
+  19-swp-gone.png
+      Teardown figures. By definition these cannot exist until after the
+      destroy, in the same way the cost slot cannot exist until the charges
+      post. Capturing them before teardown would be capturing a lie.
+
+  20-cost.png
+      The cost slot. Charges settle about a day after teardown.
+
+  21-hcp-apply.png
+      BLOCKED, not deferred. Google refuses OAuth in a browser started with
+      --remote-debugging-port, which is the flag the capture browser needs,
+      so the HCP Terraform session cannot be established in it without a
+      human signing in with the port off first.
+
+      The run history itself is NOT missing: it was read through the HCP API
+      with Terraform's own token and is committed at
+      docs/evidence/21-hcp-apply.txt, showing both applies and their status.
+      If the screenshot never happens, this slot is retired and that evidence
+      stands in its place.
+
+Nothing here is retired yet. A slot that will never exist must say so
+explicitly and give the reason.
