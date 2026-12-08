@@ -127,3 +127,9 @@ place to assert a default nobody has looked at.
 - **What:** the billing export for the usage day.
 - **Why:** the only honest source for a cost claim.
 - **Worth knowing:** read a day after teardown, and the query must not filter `cost > 0` — free-tier discount rows are negative and that filter drops the rows that cancel a charge.
+
+## 21 — The applies that built this
+
+- **What:** the HCP Terraform run list for the `gcp-week-16` workspace.
+- **Why:** everything from slot 09 onward exists because of these runs, and the deploy is the one step a reader cannot infer from the console screens.
+- **Worth knowing:** three applies, not one. The flags `enable_nat` and `enable_proxy` exist so that the states slots 03 and 10 measure are reachable at all — a single apply would have made the week's own before picture impossible to take.

@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "NAT type Public. The other value on this field is Private NAT, which translates to other private ranges rather than the internet and costs $0.045/hr against this one's $0.0014.",
+    "Status Running means the gateway exists. It does not mean any traffic has succeeded \u2014 that is what the next measurement tests."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1512,
+        394
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        2129,
+        394
+      ],
+      "arrow": "below"
+    }
+  ]
+}

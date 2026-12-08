@@ -55,6 +55,7 @@ column says otherwise**, and every CLI slot carries its one-sentence reason.
 | 18 | `18-nat-gone.png` | console | Cloud NAT page, empty again | teardown, asked of the service rather than of `destroy` |
 | 19 | `19-swp-gone.png` | console | SWP gateways page, empty | the expensive one is really gone |
 | 20 | `20-cost.png` | billing export | what the stack actually cost | **cost slot — exempt**; charges settle about a day later |
+| 21 | `21-hcp-apply.png` | HCP Terraform | the run list for this week's applies | the deploy that produced everything from slot 09 on. **Reader position: between 08 and 09**; numbered 21 because slot numbers are never recycled |
 
 ---
 
@@ -131,11 +132,22 @@ and the caption says so rather than quietly becoming a `gcloud` line.
 
 ---
 
+## Correction, 2026-12-07 — the HCP apply figure was dropped and should not have been
+
+This plan originally listed the HCP run list under "Not a figure", reasoning
+that the week's subject is console forms rather than the pipeline. That was
+wrong, and wrong in a way worth recording: **Weeks 14 and 15 both carry an HCP
+apply figure**, so dropping it here was changing a series convention, not
+applying one. A reader moving between weeks would find the deploy evidence
+simply missing from this one.
+
+Restored as slot 21, reader position between 08 and 09. Jay caught it; the
+plan's own review did not, because the review asked whether each slot earned
+its place and never asked which slots the series always has.
+
 ## Not a figure
 
 - **The Terraform.** It builds the environment and a reader can run it
   unchanged; it is not what the lab teaches. Linked, not screenshotted.
-- **The HCP run list.** One deploy figure is enough, and this week's subject is
-  the console forms rather than the pipeline. Week 02 is the pipeline week.
 - **The firewall rules.** Nothing in this week turns on them, and a rule list
   shows no idea.
