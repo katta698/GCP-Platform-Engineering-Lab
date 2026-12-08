@@ -77,11 +77,11 @@ place to assert a default nobody has looked at.
 - **Why:** this is the week's premise. One of those hosts is one nobody approved.
 - **Worth knowing:** perishable, and the most important ordering constraint in the plan. Once a gateway security policy is enforcing, this state cannot be reproduced without deleting the control. Capture immediately after the NAT apply.
 
-## 11 — The proxy-only subnet
+## 11 — Proxy-only subnets are their own category
 
-- **What:** the subnet create form with Purpose set to Regional Managed Proxy.
-- **Why:** Secure Web Proxy cannot be created without one.
-- **Worth knowing:** the prerequisite is two subnets, not one — a `PRIVATE` subnet *and* a `REGIONAL_MANAGED_PROXY` subnet. The purpose field cannot be changed later, so getting it wrong means deleting and recreating.
+- **What:** the hub VPC's Subnets tab. Ordinary subnets in one table, **Reserved proxy-only subnets** in a separate one below.
+- **Why:** Secure Web Proxy cannot be created without a proxy-only subnet, and this is where you see that it is not just an ordinary subnet with a setting changed.
+- **Worth knowing:** the plan asked for the create form showing `Purpose = Regional Managed Proxy`; that panel could not be opened from the capture tooling, and this view is what was taken instead. It makes the same point from the other side — the console files proxy-only subnets separately — but it does not show the Purpose field. Recorded in `UNUSED.txt`.
 
 ## 12 — Create the gateway security policy
 

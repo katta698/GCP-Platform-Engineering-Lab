@@ -10,14 +10,29 @@ perishable evidence being lost; these are not that, and the reason is recorded
 here rather than waived silently.
 
   07-nat-ip-allocation.png
-  11-proxy-only-subnet.png
+      The Cloud NAT IP allocation choice. Visible and annotated inside
+      06-nat-subnet-mapping.png, which frames the same scroll position - the
+      two slots would be the same screenshot with different names. Kept
+      declared rather than silently merged; see the note below on 12-14.
+
   12-create-security-policy.png
   13-policy-rule-form.png
   14-swp-gateway-form.png
-      All five are BLANK CREATE FORMS. They show which choices the console
-      offers and what each defaults to. A create form renders identically
-      whether or not the resource exists, so nothing about them depends on
-      the stack being up.
+      RETIRED, not deferred. These three planned views are create forms the
+      Cloud console reaches through in-page panels rather than URLs, and the
+      capture tooling could not open them reliably: the controls are custom
+      components that stay disabled until earlier fields are filled, and a
+      click that misses produces a plausible-looking screenshot of the wrong
+      thing.
+
+      Rather than publish a figure captioned as something it does not show,
+      they are dropped. What they would have taught is carried in prose and
+      in the Terraform, which a reader can run: the policy is a separate
+      object created before the proxy, the rule carries priority, action and
+      a session matcher, and the gateway joins network, subnet, proxy-only
+      subnet, port and policy.
+
+      This is a real gap in a console-first week and is recorded as one.
 
   17-denial-in-logs.png
       Cloud Logging retains the entries. The refused request happened at

@@ -1,0 +1,8 @@
+{
+  "legend": [
+    "The Cloud NAT page after the destroy: no gateway, back to Get started. Note this figure is pixel-identical to figure 02, taken before anything existed — the console cannot distinguish 'never created' from 'destroyed', which is exactly why teardown is also verified org-wide rather than by one empty list."
+  ],
+  "marks": [
+    {"n": 1, "at": [1259, 856], "arrow": "below"}
+  ]
+}

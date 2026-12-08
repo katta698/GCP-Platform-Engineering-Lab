@@ -1,0 +1,10 @@
+{
+  "legend": [
+    "The ordinary subnets of the hub VPC — the ones workloads sit in.",
+    "Reserved proxy-only subnets are a SEPARATE section with its own table. A proxy-only subnet is not an ordinary subnet with a flag set; the console files it as a different kind of thing, and its purpose cannot be changed after creation. Empty here because this was captured after teardown."
+  ],
+  "marks": [
+    {"n": 1, "at": [1250, 700], "arrow": "right"},
+    {"n": 2, "at": [1600, 1165], "arrow": "right"}
+  ]
+}

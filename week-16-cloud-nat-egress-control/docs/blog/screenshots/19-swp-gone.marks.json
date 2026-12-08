@@ -1,0 +1,15 @@
+{
+  "legend": [
+    "No web proxies. This is the figure that matters most at teardown: the gateway here bills at $1.25/hour, more per day than every week of this lab has cost in total."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1400,
+        700
+      ],
+      "arrow": "below"
+    }
+  ]
+}
