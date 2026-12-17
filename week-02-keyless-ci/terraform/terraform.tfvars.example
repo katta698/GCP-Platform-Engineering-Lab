@@ -6,6 +6,10 @@ billing_account = "XXXXXX-XXXXXX-XXXXXX"
 seed_project_id = "your-lab-seed-project"
 region          = "us-central1"
 
+# The network hub project, from Week 04. The CI identities need Cloud DNS on it:
+# admin for apply, reader for plan.
+network_hub_project_id = "your-network-hub-project"
+
 # Defaults below match this lab. Change them only if the HCP organization,
 # project or workspace naming differs — they are enforced as token claims, so a
 # mismatch fails closed at exchange rather than granting anything wider.

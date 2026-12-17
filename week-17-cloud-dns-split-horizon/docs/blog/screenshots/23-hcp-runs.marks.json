@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Resources 0, because this was captured after the destroy. The run history outlives the infrastructure it built.",
+    "The current run is that destroy, Applied. Terraform reporting success here is a claim about its own state file, which is why teardown is also checked against the service and org-wide.",
+    "41 runs, 13 of them errored. Those failures are this week's second finding, not noise: the CI identity had no Cloud DNS permission at all, and the first grant fixed the apply while leaving every later plan refusing to read the zone back. The seven stage applies and the destroy are the runs above."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        487,
+        258
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        1394,
+        386
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 3,
+      "at": [
+        645,
+        542
+      ],
+      "arrow": "above"
+    }
+  ]
+}

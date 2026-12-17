@@ -1,0 +1,17 @@
+# Scripts that are executed on a Linux VM must check out with LF endings.
+#
+# Week 17 embeds terraform/server.py into a VM startup script with file().
+# Checked out on Windows with CRLF, the shebang became "#!/usr/bin/python3\r",
+# the kernel looked for an interpreter with a carriage return in its name, and
+# the startup script died with:
+#
+#   /bin/bash: line 1: .../startup-script: cannot execute: required file not found
+#   Script "startup-script" failed with error: exit status 127
+#
+# Terraform still reported every stage applied cleanly, because the apply only
+# creates the instance - whether its startup script ran is not something the
+# provider checks. The week's forwarding half quietly did nothing.
+*.py text eol=lf
+*.sh text eol=lf
+*.tf text eol=lf
+*.tftest.hcl text eol=lf

@@ -26,3 +26,31 @@ Capture 09 and 10 immediately after stage 2. Never advance while an earlier befo
 | 20 | `20-destroy.png` | terminal card | Terraform destruction summary | Record the actual deleted count |
 | 21 | `21-empty.png` | console | Cloud DNS zone inventory after teardown | Confirm the temporary zones disappeared |
 | 22 | `22-cost.png` | console | Lab charges grouped by service after settlement | Compare actual charges with the estimate |
+| 23 | `23-hcp-runs.png` | HCP Terraform | the run list for this workspace: all seven stage applies and the destroy | the deploy that produced every figure above, and the one step a reader cannot infer from a console screen |
+
+
+## Added 2026-12-17 — the HCP run list, and why it is slot 23 rather than slot 02
+
+The series carries an HCP apply figure in weeks 14, 15 and 16. This week was
+built in Google Cloud Shell on local state, so there was no run history to
+photograph and the slot was simply absent - the same omission Week 16 recorded
+when it nearly dropped its own.
+
+The week has since been re-applied through HCP Terraform, so the figure exists.
+It is numbered 23 and placed in Cleanup rather than inserted at the first apply,
+for two reasons that are worth stating because the obvious choice is the other
+one:
+
+* **Numbers are never recycled, and 22 is retired.** Inserting at reader
+  position 02 means renumbering 02-21 upward, and 21-empty would collide with
+  the retired `22-cost.png`. Retiring a slot and then reusing its number for
+  different content is exactly what the no-recycling rule forbids.
+
+* **The figure is honestly a post-teardown artifact.** It shows all seven stage
+  applies AND the destroy, captured after the destroy, with Resources reading 0.
+  That is a summary of the whole pipeline rather than a picture of one apply,
+  and Cleanup is where it is true.
+
+Each stage apply still appears in reader order as its own terminal card
+(`01-baseline-apply`, `07-zone-apply`, `20-destroy`), so the deploy is not
+missing from the narrative. Slot 23 is the pipeline view, not a substitute.

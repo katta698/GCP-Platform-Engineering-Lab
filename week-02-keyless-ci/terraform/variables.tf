@@ -25,6 +25,17 @@ variable "seed_project_id" {
   type        = string
 }
 
+variable "network_hub_project_id" {
+  description = <<-EOT
+    Project holding the shared network hub, created in Week 04. The CI identity
+    needs Cloud DNS admin ON THIS PROJECT, not on the folder above it: Week 17
+    found that a folder-level roles/dns.admin lets the identity CREATE a managed
+    zone and then refuses to read it back, so every plan after the first fails
+    on refresh. Project scope is also the narrower grant.
+  EOT
+  type        = string
+}
+
 variable "region" {
   description = "Default region for regional resources."
   type        = string

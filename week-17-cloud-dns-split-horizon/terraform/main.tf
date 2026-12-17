@@ -1,17 +1,3 @@
-terraform {
-  required_version = ">= 1.9, < 2.0"
-  required_providers {
-    google = {
-      source  = "hashicorp/google"
-      version = "= 6.50.0"
-    }
-  }
-  # One isolated state in a private, persistent Cloud Shell home directory.
-  backend "local" {
-    path = "week17.tfstate"
-  }
-}
-
 variable "project_id" {
   type     = string
   nullable = false
@@ -38,6 +24,27 @@ provider "google" {
 locals {
   sides  = { producer = "10.217.1", consumer = "10.217.2" }
   server = "${local.sides.producer}.10"
+
+  labels = {
+    week       = "17"
+    env        = "dev"
+    managed-by = "terraform"
+  }
+}
+
+# Service enablement is explicit, one resource per API, never left to whatever
+# the project happened to have on. disable_on_destroy keeps a teardown from
+# switching off an API another week depends on.
+resource "google_project_service" "compute" {
+  project            = var.project_id
+  service            = "compute.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "dns" {
+  project            = var.project_id
+  service            = "dns.googleapis.com"
+  disable_on_destroy = false
 }
 
 resource "google_compute_network" "lab" {
@@ -58,7 +65,7 @@ resource "google_compute_instance" "probe" {
   name         = "wk17-${each.key}"
   zone         = "us-central1-a"
   machine_type = "e2-micro"
-  labels       = { lab = "week-17" }
+  labels       = local.labels
   tags         = ["wk17-${each.key}"]
   boot_disk {
     auto_delete = true
@@ -76,6 +83,8 @@ resource "google_compute_instance" "probe" {
     enable-oslogin         = "TRUE"
     block-project-ssh-keys = "TRUE"
   }
+  # server.py is executed by its shebang on the VM, so it MUST reach the
+  # instance with LF endings - see .gitattributes at the repo root.
   metadata_startup_script = each.key == "producer" ? file("${path.module}/server.py") : null
 }
 
@@ -94,6 +103,7 @@ resource "google_compute_firewall" "iap" {
 resource "google_dns_managed_zone" "private" {
   count      = var.stage >= 2 ? 1 : 0
   name       = "wk17-private"
+  labels     = local.labels
   dns_name   = "example.com."
   visibility = "private"
   private_visibility_config {
@@ -115,6 +125,7 @@ resource "google_dns_record_set" "private" {
 resource "google_dns_managed_zone" "peer" {
   count      = var.stage >= 4 ? 1 : 0
   name       = "wk17-peer"
+  labels     = local.labels
   dns_name   = "example.com."
   visibility = "private"
   private_visibility_config {
@@ -149,6 +160,7 @@ resource "google_dns_managed_zone" "forward" {
   count      = var.stage >= 5 ? 1 : 0
   name       = "wk17-forward"
   dns_name   = "corp.test."
+  labels     = local.labels
   visibility = "private"
   private_visibility_config {
     networks {

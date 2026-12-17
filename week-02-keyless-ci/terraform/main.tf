@@ -335,10 +335,32 @@ resource "google_folder_iam_member" "apply_network_admin" {
 #
 # roles/dns.admin is the narrowest predefined role that can create a zone:
 # dns.reader is read-only and dns.peer only authorises being a peering target.
-resource "google_folder_iam_member" "apply_dns_admin" {
-  folder = local.platform_folder
-  role   = "roles/dns.admin"
-  member = google_service_account.apply.member
+#
+# THE PLAN IDENTITY NEEDS ITS OWN DNS READ, and that is the whole lesson here.
+# Granting apply alone produced a zone that could be created and then never
+# refreshed: every subsequent plan died on
+#
+#   Error when reading or editing DNSManagedZone ".../wk17-private":
+#   googleapi: Error 403: Forbidden, forbidden
+#
+# with an empty detail field naming neither a permission nor a principal. The
+# reason is the split above - plans run as tf-plan, applies as tf-apply - so a
+# capability added to one half of that pair works exactly once. Compute already
+# had both halves (compute.viewer for plan, the admin roles for apply); DNS had
+# neither, and adding only the admin side reproduced the same 403 at project
+# scope as at folder scope, which is how the split was identified.
+resource "google_project_iam_member" "apply_dns_admin" {
+  project = var.network_hub_project_id
+  role    = "roles/dns.admin"
+  member  = google_service_account.apply.member
+}
+
+# roles/dns.reader, not dns.admin: a plan reads and must never be able to write.
+# This mirrors compute.viewer for the same identity.
+resource "google_project_iam_member" "plan_dns_reader" {
+  project = var.network_hub_project_id
+  role    = "roles/dns.reader"
+  member  = google_service_account.plan.member
 }
 
 # Instances are created in service projects under workloads, never in platform.

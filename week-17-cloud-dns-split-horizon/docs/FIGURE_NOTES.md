@@ -133,3 +133,9 @@ Figures 01–21 come from the 13 December 2026 run. Console badges restart at 1 
 - **What:** Lab charges grouped by service after settlement.
 - **Why:** Compare actual charges with the estimate.
 - **Worth knowing:** Include discounts and separate background usage.
+
+## 23 — The HCP Terraform run list
+
+- **What:** every run for the `gcp-week-17` workspace: the seven stage applies and the destroy.
+- **Why:** the deploy is the one step a reader cannot infer from a console screen, and this is the only view that shows all of it at once.
+- **Worth knowing:** the stages exist so the measurements are reachable. A single apply would create the private zone and its full record set together, and the NXDOMAIN this week is about could never have been observed. Captured after the destroy, so Resources reads 0 - the run history outlives what it built.

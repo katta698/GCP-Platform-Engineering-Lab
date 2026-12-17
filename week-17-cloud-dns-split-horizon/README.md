@@ -26,15 +26,33 @@ the org-wide sweep in `scripts/check_nothing_running.py`.
 month**. Cloud DNS bills for the existence of a zone, not for answering, so a
 forgotten private zone costs money even when nothing resolves against it.
 
-### Known deviations from the series
+### Re-applied through HCP Terraform, 17 December 2026
 
-- **Terraform state was local** (Cloud Shell home directory), not remote. Every
-  other week uses remote state with one workspace per week, so this week has no
-  run history and no apply screenshot.
-- No `week` / `env` / `managed-by` labels on the resources, and no explicit
-  service-enablement resources.
-- The provider is pinned exactly (`= 6.50.0`) rather than with a minor-version
-  constraint.
+First built in Cloud Shell on local state as an Owner identity. Since re-applied
+through HCP Terraform with the lab's federated identities, like every other
+week, and the Terraform now carries a `cloud {}` block, `week`/`env`/`managed-by`
+labels, explicit service enablement and a `~> 6.50` provider pin.
+
+Running it through the pipeline found three things a hand-built run could not,
+all of them invisible to a green `terraform apply`:
+
+- **The CI identity had no Cloud DNS permission at all.** Every managed zone was
+  refused with `Error 403: Forbidden, forbidden` and an empty detail field. It
+  held compute admin roles at the platform folder and nothing for DNS - which is
+  almost certainly why the week was built by hand in the first place.
+- **A capability granted to one identity works exactly once.** Plans run as
+  `tf-plan` and applies as `tf-apply`. Adding `roles/dns.admin` fixed the create
+  and the next plan died refreshing the zone with the same 403. DNS needed both
+  halves, matching the existing `compute.viewer` / compute-admin split.
+- **The VM startup script had never run outside Cloud Shell.** `server.py` is
+  embedded with `file()`, and a Windows checkout gave its shebang a trailing
+  carriage return, so the DNS responder never started and the producer refused
+  its own connection to port 53. The repository always stored LF; the checkout
+  introduced the CR. Fixed with `.gitattributes` at the repo root.
+
+Grants are declared in `week-02-keyless-ci/terraform/main.tf`, not hand-applied.
+Per-stage output from the pipeline run is in `docs/evidence/stage-N.out`; the
+published figures are from the original run, which it reproduces exactly.
 
 A team wants to override one address. It creates a private zone for the whole domain. What happens to the other names? Two isolated VPCs in the network hub project let us compare the same A queries while changing only the producer's view. The existing hub VPC stays outside the experiment.
 
