@@ -53,7 +53,13 @@ SLOT = re.compile(r"^\|\s*\d+\s*\|\s*`([^`]+\.png)`", re.MULTILINE)
 
 
 def referenced_by_posts() -> dict[str, set[str]]:
-    """week folder -> {screenshot filenames the published posts point at}"""
+    """week folder -> {screenshot filenames the published posts point at}
+
+    Also records every week slug that HAS a published post, in
+    `referenced_by_posts.published_slugs`. Without that, a week whose post
+    hosts its own copies of the images is indistinguishable from a week that
+    has not been written yet, and both print a cheerful dash.
+    """
     out: dict[str, set[str]] = {}
     if not BLOG.is_dir():
         # The posts live in a separate repository, so this check only works
@@ -109,6 +115,8 @@ def referenced_by_posts() -> dict[str, set[str]]:
         post_texts = {}
 
     if post_texts:
+        referenced_by_posts.published_slugs = {
+            f[:-len(".html")] for f in post_texts}
         for fname, text in sorted(post_texts.items()):
             for week, filename in RAW.findall(text):
                 out.setdefault(week, set()).add(filename)
@@ -116,12 +124,15 @@ def referenced_by_posts() -> dict[str, set[str]]:
 
     print("  NOTE: could not read posts from origin/main; "
           "falling back to the working tree, which may be stale.")
+    slugs = set()
     for post in sorted((BLOG / "posts").glob("week-*.html")):
         text = post.read_text(encoding="utf-8", errors="replace")
         if "GCP Weekly Lab" not in text:
             continue
+        slugs.add(post.stem)
         for week, filename in RAW.findall(text):
             out.setdefault(week, set()).add(filename)
+    referenced_by_posts.published_slugs = slugs
     return out
 
 
@@ -173,7 +184,22 @@ def main() -> int:
         skip, pending = retired(week)
 
         if not published:
-            print(f"  [ -- ] {name}: no published post references it yet")
+            # A dash here used to mean "not written yet" and was green. On
+            # 2026-12-17 week 17 had a LIVE post with 21 figures in it, hosted
+            # as copies inside the blog repo rather than linked from this one -
+            # so RAW matched nothing, this printed a dash, and the whole check
+            # passed having examined none of the figures it exists to police.
+            # A published post whose figures this repo cannot see is a failure,
+            # not an absence.
+            if name in getattr(referenced_by_posts, "published_slugs", set()):
+                problems.append(name)
+                print(f"  [FAIL] {name}: a post is PUBLISHED for this week, but "
+                      f"none of its figures are referenced from this repo")
+                print(f"           the post is serving its own copies, so every "
+                      f"check below is blind to it - link the figures at "
+                      f"GCP-Platform-Engineering-Lab/main/{name}/docs/blog/screenshots/")
+            else:
+                print(f"  [ -- ] {name}: no published post references it yet")
             continue
 
         plan = None
