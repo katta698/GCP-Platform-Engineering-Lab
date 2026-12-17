@@ -109,6 +109,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("source", help="path to a .card file")
     ap.add_argument("--scale", type=int, default=2)
+    ap.add_argument("--channel", choices=["chrome", "msedge"], help="Use an installed Chromium browser")
     ap.add_argument("--out", default=None,
                     help="PNG path (default: sibling .png of the source name)")
     args = ap.parse_args()
@@ -141,7 +142,7 @@ def main():
         sys.exit("playwright is not installed")
 
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(channel=args.channel)
         page = b.new_page(viewport={"width": width, "height": 800},
                           device_scale_factor=args.scale)
         page.goto(tmp.as_uri())

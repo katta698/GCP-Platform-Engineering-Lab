@@ -24,7 +24,8 @@ Usage:
 
 Identifiers to mask are read from the environment so they never appear in shell
 history or in this file:
-  GCP_ORG_ID, GCP_BILLING_ACCOUNT, GCP_PROJECT_NUMBERS (comma-separated)
+  GCP_ORG_ID, GCP_BILLING_ACCOUNT, GCP_PROJECT_NUMBERS, GCP_PROJECT_IDS
+  (comma-separated project numbers and IDs)
 """
 
 import argparse
@@ -90,6 +91,10 @@ def secrets_from_env() -> list[tuple[str, str]]:
         out.append((org, "organization ID"))
     if bill := os.environ.get("GCP_BILLING_ACCOUNT", "").strip():
         out.append((bill, "billing account ID"))
+        out.append((bill.replace("-", "_"), "billing export suffix"))
+    for project in os.environ.get("GCP_PROJECT_IDS", "").split(","):
+        if project := project.strip():
+            out.append((project, "project ID"))
     for num in os.environ.get("GCP_PROJECT_NUMBERS", "").split(","):
         if num := num.strip():
             out.append((num, "project number"))
@@ -458,10 +463,39 @@ def _refresh_hcp_session(path):
         pass
 
 
+def prepare_panel(page, steps):
+    """Walk a form by accessible names. Never submit or click a generic button."""
+    for step in steps:
+        role, sep, arg = step.partition(":")
+        name, assignment, value = arg.partition("=")
+        if not sep or not name or role not in ("textbox", "radio", "combobox", "option", "checkbox"):
+            raise ValueError("Use role:Exact name or textbox:Exact name=value")
+        if (role == "textbox") != bool(assignment):
+            raise ValueError("Only textboxes take a value")
+        control = page.get_by_role(role, name=name, exact=True)
+        control.wait_for(state="visible", timeout=10000)
+        if role == "textbox":
+            control.fill(value)
+            control.blur()
+            if control.input_value() != value:
+                raise ValueError("The form did not retain the requested value")
+        elif role in ("checkbox", "radio"):
+            if not control.is_checked():
+                control.click()
+            if not control.is_checked():
+                raise ValueError("The requested control was not selected")
+        else:
+            control.click()
+    if steps:
+        page.wait_for_timeout(1000)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
     ap.add_argument("output_path")
+    ap.add_argument("--panel", action="append", default=[],
+                    help="Ordered non-submit form interaction, e.g. radio:Private or textbox:Zone name=wk17-private")
     ap.add_argument("--cdp", type=int, default=None, help="Port of the already-signed-in Chrome")
     ap.add_argument("--load-session", default=None, metavar="FILE",
                     help="Replay cookies exported by save_hcp_session.py. For HCP Terraform this "
@@ -607,6 +641,7 @@ def main() -> None:
             # and only then is the custom constraint's link on screen to open.
             for t in args.click_text:
                 click_text(page, t)
+            prepare_panel(page, args.panel)
 
             # Scrolling comes AFTER the clicks, not before. A click that
             # expands a collapsed section makes the page taller, and a scroll
@@ -667,6 +702,11 @@ def main() -> None:
             # the first check and the save, and the screenshot is what reaches
             # disk — so the guard that matters is the one closest to it.
             assert_not_a_login_page(page)
+            assert_not_an_error_page(page)
+            redact(page, secrets)
+            assert_gone(page, secrets)
+            if human_emails_on_page(page):
+                sys.exit("REFUSING TO SAVE: visible email after final redaction")
             screenshot_via_cdp(page, out)
             masked = ", ".join(sorted({label for _, label in secrets})) or "nothing"
             print(f"Verified: masked {masked}")

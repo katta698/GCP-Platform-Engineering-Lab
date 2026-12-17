@@ -1,2 +1,4 @@
-PENDING
-22-cost.png — Requires the settled billing export.
+22-cost.png — Retired 2026-12-17. Same basis as weeks 13-16: the cost claim is
+a query a reader can re-run, committed in docs/evidence/22-cost.txt, not a
+console screenshot they have to take on trust. The measured figure is
+$0.000537 for usage day 2026-12-13.

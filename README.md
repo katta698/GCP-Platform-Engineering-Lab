@@ -170,7 +170,7 @@ remains here is everything that needs a VPC to already exist.
 | [Week 14](./week-14-private-service-connect) | Private access to Google APIs for a workload with no internet route | Private Service Connect endpoints, Private Google Access | ✅ Complete |
 | [Week 15](./week-15-global-load-balancing) | A WAF in front of a service that is also reachable directly | Global external ALB, Cloud Armor, Cloud CDN, Compute Engine MIG | ✅ Complete |
 | [Week 16](./week-16-cloud-nat-egress-control) | Cloud NAT and egress control | Cloud NAT, Secure Web Proxy, Cloud Router | ✅ Complete |
-| Week 17 | Cloud DNS: private and split-horizon | Cloud DNS, peering, forwarding | 📅 Planned |
+| [Week 17](./week-17-cloud-dns-split-horizon) | Cloud DNS: private and split-horizon | Cloud DNS, peering, forwarding | 🚧 In progress |
 | Week 18 | Network observability | VPC Flow Logs, Network Intelligence Center, Cloud Network Insights | 📅 Planned |
 | Week 19 | VPC Service Controls perimeter | VPC-SC, Access Context Manager | 📅 Planned |
 

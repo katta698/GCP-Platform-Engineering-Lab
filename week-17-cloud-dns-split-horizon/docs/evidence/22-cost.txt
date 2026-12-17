@@ -1,0 +1,72 @@
+# captured 2026-12-17T17:55Z — four days after the run, charges settled
+
+Run window: 2026-12-13T23:28:12Z (stage 1) to 23:48:55Z (final destroy).
+One UTC usage day, 2026-12-13.
+
+The query. Note it does NOT filter `cost > 0`: the free-tier discount rows are
+NEGATIVE, and excluding them reports the VMs as a cost while dropping the rows
+that cancel them. It also spans four days, because a day total means nothing
+until you have seen what the same query returns on days the lab was empty.
+
+  SELECT DATE(usage_start_time) AS day,
+         service.description AS service,
+         sku.description     AS sku,
+         ROUND(SUM(cost),6)  AS cost,
+         ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),6) AS credits,
+         ROUND(SUM(cost)+SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),6) AS net
+  FROM `katta698-gcp-lab-seed.billing_export.gcp_billing_export_resource_v1_<suffix>`
+  WHERE DATE(usage_start_time) BETWEEN "2026-12-12" AND "2026-12-15"
+  GROUP BY day, service, sku
+  HAVING cost <> 0 OR credits <> 0
+  ORDER BY day, net DESC
+
+Result:
+
+  day         service           sku                                                cost       credits     net
+  ----------  ----------------  -------------------------------------------------  ---------  ----------  ---------
+  2026-12-12  Cloud Monitoring  Time series billed count                            0.248004         0.0   0.248004
+  2026-12-13  Cloud Monitoring  Time series billed count                            0.244482         0.0   0.244482
+  2026-12-13  Compute Engine    E2 Instance Core running in Americas                0.003362         0.0   0.003362
+  2026-12-13  Compute Engine    E2 Instance Ram running in Americas                 0.001803         0.0   0.001803
+  2026-12-13  Cloud DNS         ManagedZone                                         0.000537         0.0   0.000537
+  2026-12-13  Networking        Network Intelligence Center Network Analyzer Hours  0.002200   -0.002200   0.0
+  2026-12-13  Networking        Network Intelligence Center Topology ... Hours      0.002200   -0.002200   0.0
+  2026-12-13  Networking        Network Intelligence Center Internet ... Hours      0.001600   -0.001600   0.0
+  2026-12-13  Compute Engine    E2 Instance Ram running with free tier discount    -0.001803         0.0  -0.001803
+  2026-12-13  Compute Engine    E2 Instance Core running free tier discount        -0.003362         0.0  -0.003362
+  2026-12-14  Cloud Monitoring  Time series billed count                            0.264488         0.0   0.264488
+  2026-12-15  Cloud Monitoring  Time series billed count                            0.241976         0.0   0.241976
+
+  Day total, 2026-12-13: NET 0.245019
+
+A DAILY BASELINE EXISTS AND IS NOT THIS WEEK.
+  Cloud Monitoring `Time series billed count` bills every day regardless of
+  this lab: 0.248004 on 12-12, 0.264488 on 12-14, 0.241976 on 12-15 — all days
+  with nothing deployed. On the run day it was 0.244482, squarely inside that
+  band. Reporting the day total would have attributed a standing charge to the
+  week.
+
+WEEK 17 ATTRIBUTABLE = day total 0.245019 - monitoring 0.244482 = $0.000537
+
+  Cloud DNS ManagedZone                           $0.000537   (100%)
+  E2 core+RAM, charged then free-tier discounted  $0
+  Network Intelligence Center, charged then credited  $0
+  TOTAL                                           $0.000537
+
+Three things worth reading off this rather than assuming:
+
+1. THE ESTIMATE WAS RIGHT AND USELESS. The post published "under $0.10". The
+   actual figure is $0.000537 — inside the estimate by a factor of 186. An
+   upper bound that loose confirms nothing; the only honest version of this
+   section is the measured number.
+
+2. THE ONLY THING THIS WEEK PAID FOR IS THE ZONES. Three managed zones for
+   about twenty minutes. Both VMs were charged and fully free-tier discounted,
+   so the compute that carried every measurement cost nothing. A reader
+   reproducing this pays for zone-hours, not for machines.
+
+3. CLOUD DNS BILLS THE ZONE, NOT THE ANSWER. There is no query charge in this
+   bill at all, despite every measurement in the week being a DNS query. At
+   this volume queries round to zero; the standing cost is the existence of
+   the zone, which is why a forgotten private zone is a cost even when nothing
+   resolves against it.
