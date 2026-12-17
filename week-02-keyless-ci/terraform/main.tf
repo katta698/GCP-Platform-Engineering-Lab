@@ -325,6 +325,22 @@ resource "google_folder_iam_member" "apply_network_admin" {
   member = google_service_account.apply.member
 }
 
+# Cloud DNS zones live in the network hub project, under platform, for the same
+# reason the network does. Added after Week 17: every compute resource in that
+# week applied cleanly and every `google_dns_managed_zone` came back
+# `Error 403: Forbidden, forbidden` with an EMPTY detail - no message naming a
+# permission, no principal, nothing to search for. The grants above cover
+# compute and stop there, so the week could not be built by CI at all and was
+# built by hand instead.
+#
+# roles/dns.admin is the narrowest predefined role that can create a zone:
+# dns.reader is read-only and dns.peer only authorises being a peering target.
+resource "google_folder_iam_member" "apply_dns_admin" {
+  folder = local.platform_folder
+  role   = "roles/dns.admin"
+  member = google_service_account.apply.member
+}
+
 # Instances are created in service projects under workloads, never in platform.
 # The split is the point of the Week 01 hierarchy: the thing that runs workloads
 # and the thing that runs the platform are different blast radii.
