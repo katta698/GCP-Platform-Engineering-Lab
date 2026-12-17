@@ -1,0 +1,6 @@
+# captured 2026-12-13T23:49:57Z
+Google Cloud console | 21-empty
+Terraform state empty after the four-resource cleanup at 23:48:55 UTC.
+Cloud Shell inventory confirmed the original hub and found no wk17- names in zones, VMs, disks, addresses, firewall rules, subnets or networks.
+Independent 23:49:56 UTC check returned zero wk17- instances, disks, addresses, networks, firewall rules and DNS zones. Each list command exited 0.
+Organization asset sweep passed for all 16 tracked types. DNS zones were checked separately.

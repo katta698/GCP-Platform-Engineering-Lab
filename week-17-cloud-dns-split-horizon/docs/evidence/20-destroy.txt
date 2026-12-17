@@ -1,0 +1,2 @@
+# captured 2026-12-13T23:49:28Z
+Apply complete! Resources: 0 added, 0 changed, 4 destroyed.

@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Two test VMs.",
+    "The producer uses 10.217.1.10.",
+    "Both External IP cells are empty."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        505,
+        296
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        1392,
+        344
+      ],
+      "arrow": "left"
+    },
+    {
+      "n": 3,
+      "at": [
+        1804,
+        296
+      ],
+      "arrow": "below"
+    }
+  ]
+}

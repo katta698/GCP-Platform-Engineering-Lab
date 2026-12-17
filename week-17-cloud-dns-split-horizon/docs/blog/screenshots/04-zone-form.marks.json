@@ -1,0 +1,42 @@
+{
+  "legend": [
+    "Choose Private to scope the zone to VPCs.",
+    "The resource name identifies the zone in this project.",
+    "The suffix also covers www.example.com.",
+    "Default (private) stores records here."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        216,
+        450
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        241,
+        562
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        263,
+        717
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 4,
+      "at": [
+        302,
+        1028
+      ],
+      "arrow": "right"
+    }
+  ]
+}

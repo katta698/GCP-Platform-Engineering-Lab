@@ -1,0 +1,11 @@
+title: Both networks start with public answers
+subtitle: Rendered from the live run log  |  Week 17  |  UTC
+width: 790
+---
+$ bash scripts/validate-dns.sh 1
+stage 1 producer
+23:30:26 UTC 169.254.169.254 example.com NOERROR 104.20.23.154 172.66.147.243
+23:30:26 UTC 169.254.169.254 www.example.com NOERROR 104.20.23.154 172.66.147.243
+stage 1 consumer
+23:30:30 UTC 169.254.169.254 example.com NOERROR 104.20.23.154 172.66.147.243
+23:30:30 UTC 169.254.169.254 www.example.com NOERROR 172.66.147.243 104.20.23.154

@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "The list has no name filter applied.",
+    "Cloud DNS reports no zones in the selected project after teardown."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        562,
+        54
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        990,
+        857
+      ],
+      "arrow": "right"
+    }
+  ]
+}

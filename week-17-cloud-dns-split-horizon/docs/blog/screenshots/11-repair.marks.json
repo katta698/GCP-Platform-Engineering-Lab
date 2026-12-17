@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "The apex A record remains in place.",
+    "The additional name is www.example.com.",
+    "The new record returns the same private address as the apex."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        335,
+        760
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        284,
+        962
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 3,
+      "at": [
+        1076,
+        936
+      ],
+      "arrow": "right"
+    }
+  ]
+}

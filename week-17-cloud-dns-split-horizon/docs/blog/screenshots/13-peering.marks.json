@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "The peering zone handles example.com and its children.",
+    "The producer network supplies the DNS answers.",
+    "The consumer uses the zone. Queries flow from consumer to producer."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        472,
+        248
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        475,
+        489
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        353,
+        824
+      ],
+      "arrow": "right"
+    }
+  ]
+}

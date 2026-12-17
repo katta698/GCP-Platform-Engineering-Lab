@@ -1,0 +1,9 @@
+title: The producer recovers without changing the consumer
+subtitle: Rendered from the live run log  |  Week 17  |  UTC
+width: 790
+---
+$ bash scripts/validate-dns.sh 3 | grep -E "stage|www"
+stage 3 producer
+23:39:21 UTC 169.254.169.254 www.example.com NOERROR 10.217.1.10
+stage 3 consumer
+23:39:24 UTC 169.254.169.254 www.example.com NOERROR 172.66.147.243 104.20.23.154

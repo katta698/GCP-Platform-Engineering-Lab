@@ -1,0 +1,42 @@
+{
+  "legend": [
+    "The private zone covers the whole example.com suffix.",
+    "Private visibility limits this view to the attached network.",
+    "Only the apex has an A record. No www entry exists before the repair.",
+    "The apex points to the producer’s internal IP."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        418,
+        245
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        335,
+        342
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        335,
+        879
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 4,
+      "at": [
+        1073,
+        879
+      ],
+      "arrow": "right"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+title: The consumer now sees the private answer
+subtitle: Rendered from the live run log  |  Week 17  |  UTC
+width: 790
+---
+$ bash scripts/validate-dns.sh 4 | grep -E "stage|www"
+stage 4 producer
+23:40:15 UTC 169.254.169.254 www.example.com NOERROR 10.217.1.10
+stage 4 consumer
+23:40:17 UTC 169.254.169.254 www.example.com NOERROR 10.217.1.10

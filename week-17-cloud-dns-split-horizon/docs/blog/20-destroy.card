@@ -1,0 +1,6 @@
+title: Cleanup retry removes the final four resources
+subtitle: Rendered from the live run log  |  Week 17  |  UTC
+width: 790
+---
+$ grep "Apply complete" clean2-apply.log
+Apply complete! Resources: 0 added, 0 changed, 4 destroyed.

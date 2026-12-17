@@ -1,0 +1,9 @@
+title: Only the producer loses www
+subtitle: Rendered from the live run log  |  Week 17  |  UTC
+width: 790
+---
+$ bash scripts/validate-dns.sh 2 | grep -E "stage|www"
+stage 2 producer
+23:35:30 UTC 169.254.169.254 www.example.com NXDOMAIN
+stage 2 consumer
+23:35:33 UTC 169.254.169.254 www.example.com NOERROR 104.20.23.154 172.66.147.243

@@ -1,0 +1,9 @@
+title: Same listener, different paths
+subtitle: Rendered from the live run log  |  Week 17  |  UTC
+width: 790
+---
+$ bash scripts/validate-dns.sh 4 | grep -E "stage|TCP"
+stage 4 producer
+TCP 10.217.1.10 53 connected 0
+stage 4 consumer
+TCP 10.217.1.10 53 failed 11

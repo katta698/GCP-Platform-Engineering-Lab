@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Only the corp.test suffix and its descendants use this forwarding zone.",
+    "The standard Cloud DNS source range sends these queries.",
+    "The private target is the test responder on the producer VM."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        670,
+        245
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        972,
+        389
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        184,
+        897
+      ],
+      "arrow": "right"
+    }
+  ]
+}

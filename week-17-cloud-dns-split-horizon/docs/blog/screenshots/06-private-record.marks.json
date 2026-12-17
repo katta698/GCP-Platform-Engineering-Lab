@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "The record belongs to the apex, example.com.",
+    "The positive A record has a 30-second TTL. Negative caching follows different rules.",
+    "The record points at the producer VM."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        558,
+        169
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        421,
+        266
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        184,
+        608
+      ],
+      "arrow": "right"
+    }
+  ]
+}

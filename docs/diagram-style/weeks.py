@@ -437,7 +437,37 @@ def week_16():
                "sits in the VPC as the object the NAT gateway attaches to.")
 
 
-WEEKS = {"16": week_16, "01": week_01, "02": week_02, "03": week_03, "04": week_04,
+def week_17():
+    a = Arch("Why does a public name disappear?",
+             subtitle="Two isolated VPCs query the same name. Only one initially sees the private zone.",
+             eyebrow=EYE % "17", w=W, h=690)
+    a.zone("gc", 40, 96, 880, 430, "Google Cloud", kind="cloud")
+    a.zone("left", 60, 146, 370, 350, "Consumer VPC", kind="vpc")
+    a.zone("right", 455, 146, 445, 350, "Producer VPC", kind="vpc")
+    a.node("c", 150, 245, "compute_engine.svg", "Consumer", "private VM")
+    a.node("peer", 335, 245, "cloud_dns.svg", "Peering zone", "example.com.")
+    a.node("private", 565, 245, "cloud_dns.svg", "Private zone", "example.com.")
+    a.node("p", 785, 245, "compute_engine.svg", "Producer", "private VM")
+    a.node("forward", 785, 403, "cloud_dns.svg", "Forwarding zone", "corp.test.")
+    a.node("dns", 565, 403, "compute_engine.svg", "DNS process", "on producer VM")
+    a.node("base", 150, 403, "cloud_dns.svg", "Public lookup", "before peering")
+    a.flow("c", "base", route="v")
+    a.flow("p", "private", step=1)
+    a.flow("c", "peer", step=2)
+    a.flow("peer", "private", step=3)
+    a.flow("p", "forward", step=4, route="v")
+    a.flow("forward", "dns", step=5)
+    a.note(40, 554, [
+        "1   The producer checks its private zone. A missing name there can hide a public record.",
+        "2-3 Before peering, the consumer uses public DNS. Peering sends example.com queries to the producer VPC.",
+        "4-5 The producer forwards corp.test queries to a DNS process on its own internal IP.",
+        "    The process represents a corporate server. No route connects the two VPCs.",
+    ])
+    return a, ("A consumer starts with public DNS and later uses a peering zone to query the producer's "
+               "private example.com zone. The producer also forwards corp.test to its own DNS process.")
+
+
+WEEKS = {"17": week_17, "16": week_16, "01": week_01, "02": week_02, "03": week_03, "04": week_04,
          "05": week_05, "06": week_06, "07": week_07, "08": week_08,
          "09": week_09, "10": week_10, "11": week_11, "12": week_12,
          "13": week_13, "14": week_14, "15": week_15}

@@ -1,0 +1,9 @@
+title: The server stays up while forwarding fails, then recovers
+subtitle: Rendered from the live run log  |  Week 17  |  UTC
+width: 790
+---
+$ grep corp.test measure6.log measure7.log -h
+23:43:26 UTC 10.217.1.10 blocked.corp.test NOERROR 10.217.1.10
+23:43:30 UTC 169.254.169.254 blocked.corp.test SERVFAIL
+23:45:18 UTC 10.217.1.10 after.corp.test NOERROR 10.217.1.10
+23:45:18 UTC 169.254.169.254 after.corp.test NOERROR 10.217.1.10

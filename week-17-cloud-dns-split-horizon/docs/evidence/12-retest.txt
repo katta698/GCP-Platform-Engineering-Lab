@@ -1,0 +1,5 @@
+# captured 2026-12-13T23:39:37Z
+stage 3 producer
+23:39:21 UTC 169.254.169.254 www.example.com NOERROR 10.217.1.10
+stage 3 consumer
+23:39:24 UTC 169.254.169.254 www.example.com NOERROR 172.66.147.243 104.20.23.154

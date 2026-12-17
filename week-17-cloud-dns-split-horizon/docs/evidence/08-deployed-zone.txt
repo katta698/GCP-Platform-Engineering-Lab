@@ -1,0 +1,2 @@
+# captured 2026-12-13T23:36:18Z
+Google Cloud console | 08-deployed-zone

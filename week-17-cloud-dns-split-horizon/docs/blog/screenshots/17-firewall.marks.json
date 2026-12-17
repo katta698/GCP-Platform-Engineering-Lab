@@ -1,0 +1,42 @@
+{
+  "legend": [
+    "The target tag selects only the producer VM.",
+    "The source range is 35.199.192.0/19 for standard Cloud DNS forwarding.",
+    "The wk17-forward rule permits both TCP and UDP on port 53.",
+    "Enforcement is enabled before the failure test."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        569,
+        111
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        558,
+        299
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        140,
+        453
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 4,
+      "at": [
+        176,
+        605
+      ],
+      "arrow": "right"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "The project contains both test networks.",
+    "Only the producer is selected.",
+    "Done confirms the network choice in this walkthrough."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        284,
+        343
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        291,
+        455
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        754,
+        556
+      ],
+      "arrow": "left"
+    }
+  ]
+}

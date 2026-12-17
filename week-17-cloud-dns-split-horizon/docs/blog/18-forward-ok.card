@@ -1,0 +1,7 @@
+title: Forwarding works while the rule is present
+subtitle: Rendered from the live run log  |  Week 17  |  UTC
+width: 790
+---
+$ bash scripts/validate-dns.sh 5 | grep corp.test
+23:41:32 UTC 10.217.1.10 before.corp.test NOERROR 10.217.1.10
+23:41:32 UTC 169.254.169.254 before.corp.test NOERROR 10.217.1.10

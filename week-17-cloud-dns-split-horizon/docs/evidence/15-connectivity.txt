@@ -1,0 +1,5 @@
+# captured 2026-12-13T23:40:44Z
+stage 4 producer
+TCP 10.217.1.10 53 connected 0
+stage 4 consumer
+TCP 10.217.1.10 53 failed 11
