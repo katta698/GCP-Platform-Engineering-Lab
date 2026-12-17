@@ -1,0 +1,19 @@
+Week 17 — figure slots not captured, and why.
+
+RETIRED - the cost slot, closed 2026-12-17 rather than captured.
+
+  22-cost.png
+      The charges were read from the billing export: net $0.000537 for usage
+      day 2026-12-13, read on 2026-12-17 once they had settled. The query, the
+      full SKU table, and the daily Cloud Monitoring baseline that is NOT this
+      week are in docs/evidence/22-cost.txt.
+
+      Retired rather than captured, on the same reasoning as Weeks 13 to 16: a
+      screenshot of a BigQuery result is weaker evidence than the figure and
+      the query together. A reader cannot check an image; they can re-run a
+      query.
+
+      Note this file's LOCATION. It was first written to
+      docs/blog/screenshots/UNUSED.txt, where check_figures_published.py does
+      not look - so the retirement was recorded and silently ignored, and the
+      slot read as simply missing. The canonical path is docs/UNUSED.txt.

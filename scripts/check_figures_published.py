@@ -45,9 +45,29 @@ NO_PLAN_BY_AGE = {
     "week-07-asset-inventory",
 }
 
+# Where a post points at a figure. TWO forms, because the question this check
+# asks is "do the declared figures reach the post", not "what is the URL shape".
+#
+# Weeks 12-16 hotlink this repository. Week 17's post serves copies committed in
+# the blog repo instead - so the raw-link pattern matched nothing, the week
+# reported a cheerful dash, and a post with 21 figures in it went unexamined.
+# Matching only one host made the check an assertion about hosting that was
+# believed as an assertion about content.
 RAW = re.compile(
     r"GCP-Platform-Engineering-Lab/main/(week-[^/]+)/docs/blog/screenshots/([^\"\s]+)"
+    r"|/blog/assets/screenshots/(week-[^/\"]+)/([^\"\s]+)"
 )
+
+
+def _refs(text):
+    """[(week, filename)] for every figure reference, whichever host serves it."""
+    out = []
+    for a, b, c, d in RAW.findall(text):
+        if a:
+            out.append((a, b))
+        elif c:
+            out.append((c, d))
+    return out
 # "| 01 | `01-groups-before.png` | ..." - the file column of a plan's slot table
 SLOT = re.compile(r"^\|\s*\d+\s*\|\s*`([^`]+\.png)`", re.MULTILINE)
 
@@ -118,7 +138,7 @@ def referenced_by_posts() -> dict[str, set[str]]:
         referenced_by_posts.published_slugs = {
             f[:-len(".html")] for f in post_texts}
         for fname, text in sorted(post_texts.items()):
-            for week, filename in RAW.findall(text):
+            for week, filename in _refs(text):
                 out.setdefault(week, set()).add(filename)
         return out
 
@@ -130,7 +150,7 @@ def referenced_by_posts() -> dict[str, set[str]]:
         if "GCP Weekly Lab" not in text:
             continue
         slugs.add(post.stem)
-        for week, filename in RAW.findall(text):
+        for week, filename in _refs(text):
             out.setdefault(week, set()).add(filename)
     referenced_by_posts.published_slugs = slugs
     return out
@@ -152,6 +172,17 @@ def retired(week: Path) -> tuple[set[str], set[str]]:
     version of the same thing.
     """
     unused = week / "docs" / "UNUSED.txt"
+    # A retirement filed in the wrong place is worse than no retirement: it
+    # reads as done to whoever wrote it and is invisible here. Week 17 put its
+    # UNUSED.txt under docs/blog/screenshots/, so the cost slot was recorded as
+    # retired and still reported as silently dropped.
+    for stray in week.rglob("UNUSED.txt"):
+        if stray != unused:
+            print(f"  [FAIL] {week.name}: UNUSED.txt is in the wrong place - "
+                  f"{stray.relative_to(week)}")
+            print("           retirements are only read from docs/UNUSED.txt, "
+                  "so this one is being ignored")
+            raise SystemExit(1)
     if not unused.is_file():
         return set(), set()
     names, pending = set(), set()
