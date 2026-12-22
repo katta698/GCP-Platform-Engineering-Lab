@@ -1,0 +1,10 @@
+*.tfplan
+docs/evidence/*
+!docs/evidence/[0-9][0-9]-*.txt
+!docs/evidence/_deployed.txt
+!docs/evidence/_deploy_stages.txt
+*.zip
+*.log
+*.tfvars
+!*.tfvars.example
+crash.*

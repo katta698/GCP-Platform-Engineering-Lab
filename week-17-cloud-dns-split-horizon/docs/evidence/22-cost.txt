@@ -70,3 +70,38 @@ Three things worth reading off this rather than assuming:
    this volume queries round to zero; the standing cost is the existence of
    the zone, which is why a forgotten private zone is a cost even when nothing
    resolves against it.
+
+================================================================
+# THE HCP RE-RUN, usage day 2026-12-17, read 2026-12-21
+
+Same query, days 2026-12-16..19.
+
+  day         service           sku                                      cost       credits     net
+  ----------  ----------------  ---------------------------------------  ---------  ----------  ---------
+  2026-12-16  Cloud Monitoring  Time series billed count                  0.245808         0.0   0.245808
+  2026-12-17  Cloud Monitoring  Time series billed count                  0.217421         0.0   0.217421
+  2026-12-17  Compute Engine    E2 Instance Core running in Americas      0.008917         0.0   0.008917
+  2026-12-17  Compute Engine    E2 Instance Ram running in Americas       0.004788         0.0   0.004788
+  2026-12-17  Cloud DNS         ManagedZone                               0.001344         0.0   0.001344
+  2026-12-17  Networking        Network Intelligence Center (3 SKUs)      0.021000   -0.021000   0.0
+  2026-12-17  Compute Engine    E2 Instance Ram free tier discount       -0.004788         0.0  -0.004788
+  2026-12-17  Compute Engine    E2 Instance Core free tier discount      -0.008917         0.0  -0.008917
+
+  Day total 2026-12-17: NET 0.218765
+  Monitoring baseline:          0.217421
+  WEEK 17 RE-RUN ATTRIBUTABLE:  $0.001344
+
+Two and a half times the original $0.000537, for the same configuration. The
+difference is duration and repetition: seven staged applies rather than one
+pass, plus the failed attempts while the Cloud DNS grants were missing. Zones
+bill for existing, so a longer debugging session is a larger bill even though
+nothing extra was built.
+
+TOTAL FOR THE WEEK ACROSS BOTH RUNS: $0.000537 + $0.001344 = $0.001881
+
+Worth noting: 2026-12-18 and 2026-12-19 returned NO rows at all, not even the
+Cloud Monitoring line that had been present every previous day. The baseline is
+not a fixed charge; it tracks time-series volume, and with nothing deployed it
+can fall to zero. That makes "subtract the baseline" a per-day measurement
+rather than a constant, which is why the query reads the neighbouring days
+every time rather than reusing a number.
