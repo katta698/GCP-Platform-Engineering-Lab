@@ -467,7 +467,36 @@ def week_17():
                "private example.com zone. The producer also forwards corp.test to its own DNS process.")
 
 
-WEEKS = {"17": week_17, "16": week_16, "01": week_01, "02": week_02, "03": week_03, "04": week_04,
+def week_18():
+    a = Arch("Three switches, all off",
+             subtitle="One denied connection. Three logs could explain it, and a new network writes none of them.",
+             eyebrow=EYE % "18", w=W, h=700)
+    a.zone("gc", 40, 96, 880, 440, "Google Cloud", kind="cloud")
+    a.zone("vpc", 60, 146, 520, 360, "wk18-observed VPC", kind="vpc")
+    a.node("client", 150, 250, "compute_engine.svg", "Client", "no external IP")
+    a.node("server", 430, 250, "compute_engine.svg", "Server", "listens on both ports")
+    a.node("allow", 290, 160, "cloud_firewall_rules.svg", "Allow", "tcp:8080")
+    a.node("deny", 290, 400, "cloud_firewall_rules.svg", "Deny", "tcp:8443")
+    a.node("flow", 760, 185, "cloud_logging.svg", "VPC Flow Logs", "switch 1, the subnet")
+    a.node("fw", 760, 330, "cloud_logging.svg", "Firewall logs", "switch 2, the rule")
+    a.node("nic", 760, 475, "network_intelligence_center.svg", "Flow Analyzer", "switch 3, the bucket")
+    a.flow("client", "server", step=1)
+    a.flow("client", "deny", step=2, route="v")
+    a.flow("server", "flow", step=3)
+    a.flow("deny", "fw", step=4)
+    a.note(40, 562, [
+        "1   8080 connects. 8443 times out. The server listens on both, so the firewall is the only difference.",
+        "2   The deny rule refuses 8443 and, by default, records nothing about having done so.",
+        "3   Flow logs say a flow was DROPPED and why - but only when configured through the",
+        "    Network Management API, which Terraform cannot point at a subnet.",
+        "4   Only the firewall log names the rule. It is a separate switch, on a separate object.",
+    ])
+    return a, ("A client and a server in one VPC, an allow rule and a deny rule between them, and three "
+               "separate logging switches - on the subnet, on the rule, and on the log bucket - each "
+               "answering a different question about the same denied connection.")
+
+
+WEEKS = {"18": week_18, "17": week_17, "16": week_16, "01": week_01, "02": week_02, "03": week_03, "04": week_04,
          "05": week_05, "06": week_06, "07": week_07, "08": week_08,
          "09": week_09, "10": week_10, "11": week_11, "12": week_12,
          "13": week_13, "14": week_14, "15": week_15}
