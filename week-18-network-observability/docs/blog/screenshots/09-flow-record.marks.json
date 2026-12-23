@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Four records for the allowed port. The connection succeeded, and the flow log says so.",
+    "The summary is the whole record: bytes, connection, instances, VPCs, timestamps. It describes a flow that happened.",
+    "The Fields pane enumerates every field the record carries. Note what is here - and compare it with figure 11, where the same pane is asked about a denial."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        636,
+        693
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 2,
+      "at": [
+        1243,
+        755
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 3,
+      "at": [
+        330,
+        1390
+      ],
+      "arrow": "above"
+    }
+  ]
+}

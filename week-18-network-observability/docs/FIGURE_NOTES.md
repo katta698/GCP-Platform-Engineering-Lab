@@ -93,11 +93,13 @@ three slots. Reason and substitute recorded in `docs/UNUSED.txt`.
 - **Why:** a log is only an audit trail if it records everything, and sampling is a configuration choice most people never look at.
 - **Worth knowing:** **[confirm at capture]** whether the counts match at the configured rate. A terminal is used because the measurement is two counts, and a screenshot of a log list establishes neither.
 
-## 15 — The same data without SQL
+## 15 — RETIRED
 
-- **What:** Flow Analyzer showing the drops.
-- **Why:** the managed view over flow logs, which gained packet-drop display on 2026-10-05.
-- **Worth knowing:** it reads the same records as slots 09–11. **[confirm at capture]** whether it surfaces the drop reason, and whether it needs its own enablement or just works once flow logs exist.
+Retired 2026-12-23. Flow Analyzer shows "Example data" from a GKE demo
+workload until the log bucket is upgraded to Observability Analytics, which
+enabling flow logs does not do and does not mention. Capturing it would have
+meant presenting somebody else's traffic as this lab's. Reason in
+`docs/UNUSED.txt`; the finding is in the post instead.
 
 ## 16 — What it flags that nobody asked
 

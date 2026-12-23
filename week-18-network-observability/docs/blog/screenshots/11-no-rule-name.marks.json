@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "disposition is DROPPED, and it is the only value - every record under this query is a refusal.",
+    "The complete field list for a dropped flow, alphabetical: connection, dest_instance, dest_vpc, disposition, drop_reason.",
+    "drop_reason is as specific as it gets. There is no rule name, no rule priority, no reference to wk18-deny anywhere in the record. The flow log knows a firewall refused this; it does not know which rule did."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        285,
+        915
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        282,
+        1256
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        232,
+        1482
+      ],
+      "arrow": "right"
+    }
+  ]
+}

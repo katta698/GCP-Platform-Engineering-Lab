@@ -513,6 +513,9 @@ def main() -> None:
     ap.add_argument("--width", type=int, default=1400)
     ap.add_argument("--goto-timeout", type=int, default=60000)
     ap.add_argument("--full-page", action="store_true")
+    ap.add_argument("--color-scheme", default="light", choices=["light", "dark"],
+                    help="Force the page's colour scheme so a figure set stays "
+                         "consistent when the machine theme changes.")
     ap.add_argument("--reuse-tab", action="store_true",
                     help="Capture in a console tab that is already open and "
                          "signed in, instead of opening a new one. Some "
@@ -627,6 +630,15 @@ def main() -> None:
             print("Replayed %d cookies from %s" % (len(_cookies), _sess))
         page = context.new_page()
         page.set_viewport_size({"width": args.width, "height": args.height})
+        # Pin the colour scheme. The console follows prefers-color-scheme, so a
+        # machine that flips to dark halfway through a week produces a figure
+        # set that is half light and half dark - which reads as broken rather
+        # than as two screenshots taken on different afternoons. Week 18 caught
+        # this between figure 12 and figure 13.
+        try:
+            page.emulate_media(color_scheme=args.color_scheme)
+        except Exception:                                       # noqa: BLE001
+            pass
         try:
             # "load" never fires on the Cloud console — it holds long-poll
             # connections open indefinitely. domcontentloaded plus an explicit

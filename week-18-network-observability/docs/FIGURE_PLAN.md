@@ -42,7 +42,7 @@ reason.
 | 04 | `04-logs-empty.png` | console | Logs Explorer, the flow query, **no entries** | **perishable** — the question is unanswerable before stage 2 |
 | ~~05~~ | ~~`05-flow-log-form.png`~~ | - | the console no longer offers flow logs on the subnet form, and its own wizard is an in-page panel the tooling cannot open | retired; see UNUSED.txt |
 | 06 | `06-hcp-apply.png` | HCP Terraform | the run list for this week's applies | the deploy that produced everything from 07 on |
-| 07 | `07-subnet-logs-on.png` | console | subnet details, flow logs **On**, with the sampling rate it actually got | read the value, never quote it |
+| 07 | `07-subnet-logs-on.png` | terminal | the deployed `logConfig`: interval, sampling, metadata, filterExpr | read the values off the deployment, never quote a page |
 | 08 | `08-traffic-after.png` | terminal | the same two connections, unchanged | the traffic is the control; only the logging changed |
 | 09 | `09-flow-record.png` | console | Logs Explorer: the allowed flow, payload expanded | what a flow record contains |
 | 10 | `10-drop-record.png` | console | Logs Explorer: `disposition=DROPPED`, `drop_reason=FIREWALL_DENY` | **the finding** — the denial is now visible in flow logs |
@@ -50,7 +50,7 @@ reason.
 | 12 | `12-firewall-log-form.png` | console | the deny rule's logging toggle and metadata choice | the third switch |
 | 13 | `13-firewall-record.png` | console | Logs Explorer: the firewall log naming the rule | what the second log answers that the first cannot |
 | 14 | `14-sampling.png` | terminal | N connections sent, M records returned | whether a flow log is a count or a sample |
-| 15 | `15-flow-analyzer.png` | console | Flow Analyzer showing the drops without SQL | the managed view over the same data |
+| ~~15~~ | ~~`15-flow-analyzer.png`~~ | - | Flow Analyzer shows example data until the log bucket is upgraded to Observability Analytics | retired; see UNUSED.txt |
 | 16 | `16-network-analyzer.png` | console | Network Analyzer findings for this VPC | what it flags that nobody asked it about |
 | 17 | `17-torn-down.png` | console | the VPC gone, asked of the service | teardown verified against the cloud, not the exit code |
 | 18 | `18-cost.png` | billing export | telemetry and vended-log charges | **cost slot — exempt**; charges settle about a day later |
@@ -162,3 +162,18 @@ documentation steers you to.
 Renamed `01-subnet-logs-off.png` -> `01-no-flow-logs.png`. The old name was
 never captured, so no number is retired; the slot simply points somewhere
 else.
+
+
+## Correction, 2026-12-23 — slot 07 became a terminal card
+
+Planned as the subnet details page showing flow logs On. That page shows no
+flow-logs field at all (see the slot 01 correction), so the console equivalent
+is the "Subnets (Compute Engine API)" tab on the VPC Flow Logs page. The
+capture tooling could not land on that tab: the URL parameter does not select
+it and the tab click does not register, the same in-page component limitation
+that retired slot 05.
+
+Made a terminal card instead, from `gcloud compute networks subnets describe`.
+That is not a downgrade - the API output shows the four settings as deployed,
+including `filterExpr`, which neither documentation page lists and which the
+console tab would not have displayed either.

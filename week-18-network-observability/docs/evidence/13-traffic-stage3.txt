@@ -1,0 +1,6 @@
+# captured 2026-12-23T16:24:59Z
+# stage 3: flow logs AND firewall rules logging on
+16:24:50 UTC 10.218.0.20:8080 ok 0.00s
+16:24:54 UTC 10.218.0.20:8443 timeout 4.00s
+16:24:54 UTC 10.218.0.20:8080 ok 0.00s
+16:24:58 UTC 10.218.0.20:8443 timeout 4.00s

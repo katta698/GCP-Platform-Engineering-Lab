@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "The query asks for the rule by name, and matches. rule_details.reference is a field the flow log does not have.",
+    "One record for the denied connection, disposition DENIED.",
+    "This is what figure 11 could not tell you: which rule did it. Two logs, two different answers about the same packet, two separate switches."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        412,
+        325
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 2,
+      "at": [
+        636,
+        693
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 3,
+      "at": [
+        1100,
+        895
+      ],
+      "arrow": "above"
+    }
+  ]
+}

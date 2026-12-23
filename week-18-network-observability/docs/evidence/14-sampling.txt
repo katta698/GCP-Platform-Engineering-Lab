@@ -1,0 +1,22 @@
+# captured 2026-12-23T16:35:57Z
+# flow_sampling = 1.0 on the subnet
+$ python3 /tmp/probe.py burst 20
+16:34:36 UTC 10.218.0.20:8080 attempts=20 ok=20 elapsed=0.0s
+16:35:56 UTC 10.218.0.20:8443 attempts=20 timeout=20 elapsed=80.1s
+
+Records the same window produced, counted from Cloud Logging:
+
+  allowed (port 8080)   20 attempts -> 12 records
+  denied  (port 8443)   20 attempts ->  9 records
+
+flow_sampling was 1.0 - every flow sampled, nothing discarded for sampling.
+
+The gap is AGGREGATION, not sampling. The aggregation interval is 5 seconds,
+and the allowed burst finished in 0.0s: twenty connections inside one window
+collapse into far fewer records. The denied burst took 80.1s because each
+attempt waits out a 4-second timeout, spreading it over roughly sixteen
+windows - and it still produced 9 records rather than 20.
+
+So a flow log is not a connection log, even at 100% sampling. Counting records
+and calling it a count of connections is wrong in a direction nobody warns
+about, and turning sampling up does not fix it.

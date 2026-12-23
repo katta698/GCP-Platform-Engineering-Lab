@@ -36,3 +36,25 @@ RETIRED - the flow-log form, closed 2026-12-22 after two capture attempts.
       The defaults question the note asked is answered from the deployed
       resource and from the documentation's own inconsistency, not from a form
       nobody could open.
+
+RETIRED - Flow Analyzer, closed 2026-12-23.
+
+  15-flow-analyzer.png
+      Flow Analyzer renders "Example data" - a placeholder chart and sample
+      rows from a GKE demo workload that is not this lab's - above a banner
+      reading "The selected bucket is not upgraded to use Observability
+      Analytics", with an "Upgrade the bucket" button.
+
+      So the managed view over VPC Flow Logs needs a log-bucket upgrade that
+      enabling flow logs does not perform and does not mention. The records
+      exist and are queryable in Logs Explorer; Flow Analyzer still shows
+      somebody else's example traffic.
+
+      Not captured, because a screenshot of example data presented as this
+      week's flows would be fabricated evidence. Not upgraded either: the
+      _Default bucket is a persistent, project-wide resource shared with every
+      other week, and changing it is outside what a week that tears itself
+      down should do.
+
+      Recorded as a finding instead - the post says that the managed view is a
+      second opt-in, which is the same shape as everything else this week.

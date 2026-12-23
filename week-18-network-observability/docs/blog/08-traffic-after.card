@@ -1,0 +1,7 @@
+title: Same two connections. Only the logging changed.
+subtitle: Rendered from the live run log  |  Week 18  |  stage 2, flow logs on
+width: 790
+---
+$ python3 /tmp/probe.py pair
+16:23:19 UTC 10.218.0.20:8080 ok 0.00s
+16:23:23 UTC 10.218.0.20:8443 timeout 4.00s

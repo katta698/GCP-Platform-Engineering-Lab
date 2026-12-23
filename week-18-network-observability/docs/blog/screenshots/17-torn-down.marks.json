@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "Only the Week 04 hub remains. wk18-observed is gone, asked of the service rather than inferred from a destroy that exited 0.",
+    "Flow log configs: the column is empty, because the subnet that carried the configuration no longer exists."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        560,
+        640
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        1830,
+        592
+      ],
+      "arrow": "right"
+    }
+  ]
+}

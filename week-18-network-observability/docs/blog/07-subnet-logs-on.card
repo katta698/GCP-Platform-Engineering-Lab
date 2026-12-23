@@ -1,0 +1,13 @@
+title: What the subnet actually got
+subtitle: Read from the deployment, not from a documentation page  |  Week 18
+width: 820
+---
+$ gcloud compute networks subnets describe wk18-observed \
+    --region=us-central1 --format="yaml(enableFlowLogs,logConfig)"
+enableFlowLogs: true
+logConfig:
+  aggregationInterval: INTERVAL_5_SEC
+  enable: true
+  filterExpr: 'true'
+  flowSampling: 1.0
+  metadata: INCLUDE_ALL_METADATA

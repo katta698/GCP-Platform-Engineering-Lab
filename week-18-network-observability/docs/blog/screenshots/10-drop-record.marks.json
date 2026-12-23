@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Two results, for the two denied connections. Compare with figure 4: the same query, the same traffic, and the only change is which configuration path was logging.",
+    "disposition DROPPED and drop_reason FIREWALL_DENY. The denial is in the flow log itself - no separate firewall log needed to know a rule refused this.",
+    "The Fields pane confirms it: one value for disposition, and it is DROPPED. Every record here is a refusal."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        636,
+        693
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 2,
+      "at": [
+        1243,
+        825
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 3,
+      "at": [
+        285,
+        1296
+      ],
+      "arrow": "above"
+    }
+  ]
+}

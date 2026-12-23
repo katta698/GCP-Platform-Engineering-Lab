@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Logs: On. The same screen as figure 2, one switch apart - and the switch is on the rule, not on the network.",
+    "Nothing else changed. Same priority, same action, same target tag, same ports. Logging is orthogonal to enforcement, which is why a rule can enforce for weeks while recording nothing.",
+    "Insights is still None. Turning on logging does not turn on analysis."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        530,
+        309
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        540,
+        791
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        541,
+        1443
+      ],
+      "arrow": "right"
+    }
+  ]
+}

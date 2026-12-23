@@ -1,0 +1,11 @@
+title: Twenty connections, twelve records, nothing sampled away
+subtitle: Rendered from the live run log  |  Week 18  |  flow_sampling = 1.0
+width: 820
+---
+$ python3 /tmp/probe.py burst 20
+16:34:36 UTC 10.218.0.20:8080 attempts=20 ok=20 elapsed=0.0s
+16:35:56 UTC 10.218.0.20:8443 attempts=20 timeout=20 elapsed=80.1s
+
+$ # records the same window produced
+allowed (8080)  20 attempts -> 12 records
+denied  (8443)  20 attempts ->  9 records

@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Two insights across the whole project, both informational.",
+    "One Low, nothing higher. Network Analyzer volunteers findings without being asked - and it had nothing to say about a rule denying traffic, or about logging being off.",
+    "What it did find: a summary of IP address allocation. Useful, and not this week's question."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        745,
+        420
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        1790,
+        925
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        1750,
+        1150
+      ],
+      "arrow": "right"
+    }
+  ]
+}
