@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "The query, asked of the right log and the right resource type.",
+    "0 results. Not 'no traffic' - the traffic happened, and figure 3 shows it.",
+    "No data found. This is what a team sees when the ticket says 'it times out'."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        518,
+        429
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 2,
+      "at": [
+        845,
+        920
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 3,
+      "at": [
+        452,
+        1035
+      ],
+      "arrow": "above"
+    }
+  ]
+}

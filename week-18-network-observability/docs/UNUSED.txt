@@ -1,0 +1,38 @@
+Week 18 — figure slots not captured, and why.
+
+PENDING — the cost slot.
+
+  18-cost.png
+      Cannot exist until the charges post, about a day after teardown. Read
+      from the billing export with the neighbouring days queried too, so the
+      Cloud Monitoring baseline is subtracted rather than assumed.
+
+RETIRED - the flow-log form, closed 2026-12-22 after two capture attempts.
+
+  05-flow-log-form.png
+      The plan asked for "the subnet flow-log form: aggregation interval,
+      sampling rate, metadata". Two things were found trying to take it, and
+      the second is the reason it is retired rather than deferred.
+
+      FIRST: the subnet EDIT form no longer has a flow-logs section at all.
+      Opened at stage 1 it offers IP stack type, primary and secondary ranges,
+      gateway, Private Google Access, Hybrid Subnets and tags, and stops. The
+      Compute Engine path that Terraform uses has no console form left.
+
+      SECOND: the console's own path - "Add VPC Flow Logs configuration" on the
+      VPC Flow Logs page - is an in-page wizard. The button clicks (the URL
+      gains &pageTab=networks) and no form renders in the captured frame. This
+      is the same in-page panel limitation that retired three slots in Week 16,
+      recorded then as tooling work worth doing before Week 17. It was not
+      done, and it has now cost a second week a figure.
+
+      What the slot was for is carried instead by the stage 2 figures, which
+      show the configuration as deployed - interval, sampling rate and metadata
+      - on the "Subnets (Compute Engine API)" tab, beside the empty "Subnets"
+      tab the recommended API would populate. That is arguably the better
+      figure: it shows the settings AND the fact that one feature has two
+      configuration paths which the console files separately.
+
+      The defaults question the note asked is answered from the deployed
+      resource and from the documentation's own inconsistency, not from a form
+      nobody could open.

@@ -1,0 +1,7 @@
+title: The firewall already works. Nothing is recording that it does.
+subtitle: Rendered from the live run log  |  Week 18  |  stage 1, no logging
+width: 790
+---
+$ python3 /tmp/probe.py pair
+19:36:08 UTC 10.218.0.20:8080 ok 0.00s
+19:36:12 UTC 10.218.0.20:8443 timeout 4.00s

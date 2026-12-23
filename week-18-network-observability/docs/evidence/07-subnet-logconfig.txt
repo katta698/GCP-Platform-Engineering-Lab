@@ -1,0 +1,7 @@
+enableFlowLogs: true
+logConfig:
+  aggregationInterval: INTERVAL_5_SEC
+  enable: true
+  filterExpr: 'true'
+  flowSampling: 1.0
+  metadata: INCLUDE_ALL_METADATA

@@ -1,0 +1,58 @@
+# captured 2026-12-22T23:15Z
+# A/B: which configuration path produces dropped-traffic records?
+
+The same subnet, the same two VMs, the same probe, the same deny rule. The only
+variable is HOW VPC Flow Logs was configured.
+
+ARM A - Compute Engine subnet field (google_compute_subnetwork.log_config)
+  enabled      20:32:25Z   enableFlowLogs: true, flowSampling 1.0,
+                           INTERVAL_5_SEC, INCLUDE_ALL_METADATA
+  traffic      20:32:59Z through 20:37:38Z - at least 11 denied connections
+               to 10.218.0.20:8443, each a 4-second timeout
+  allowed      recorded normally: port 8080 records present, reporter SRC
+  DROPPED      NONE. Eight consecutive polls over eight minutes, plus the
+               earlier wait, returned zero records carrying a `disposition`
+               field and zero records for port 8443.
+  disabled     23:08Z
+
+ARM B - Network Management API config (gcloud network-management
+        vpc-flow-logs-configs create wk18-nm --subnet=...)
+  created      23:12Z, identical settings
+  traffic      23:13:03Z through 23:13:11Z - 5 denied connections
+  DROPPED      PRESENT, within ~35 seconds:
+
+    2026-12-22T23:12:58Z  8443  DROPPED  FIREWALL_DENY  DEST
+    2026-12-22T23:13:03Z  8443  DROPPED  FIREWALL_DENY  DEST
+
+THIS IS NOT LAG, AND HERE IS THE PROOF.
+
+  The query above used --freshness=360m, a six-hour lookback. It returns these
+  two records and nothing else. Had Arm A's drops merely been slow, late
+  records timestamped in the 20:32-23:08 window would appear in that same
+  result. None do. The drop records that exist are stamped inside Arm B's
+  traffic, to the second.
+
+  The negative result was also checked against a working control throughout:
+  allowed flows on port 8080 were recorded during Arm A, so flow logging was
+  demonstrably active and the absence is specific to drops.
+
+WHAT THIS MEANS
+
+  Dropped-traffic records - GA since 2026-08-27, with drop reasons GA since
+  2026-10-19 - are produced by the Network Management API configuration and
+  not by the Compute Engine subnet field.
+
+  `hashicorp/google` 6.50.0 cannot express the Network Management API config
+  for a subnet: google_network_management_vpc_flow_logs_config accepts only
+  interconnect_attachment and vpn_tunnel. `gcloud` accepts --subnet and
+  --network, so this is a PROVIDER gap, not an API gap.
+
+  Net effect: a team configuring subnet flow logs from Terraform gets a
+  strictly weaker feature than one using gcloud or the console, and nothing in
+  either path says so. The records that answer "was this blocked?" are exactly
+  the ones they do not get.
+
+  Note also the reporter field. Every allowed-flow record in this lab reports
+  SRC; both drop records report DEST. The drop is observed at the destination,
+  which is consistent with the documentation and is why a source-side-only
+  reading of flow logs cannot find it.

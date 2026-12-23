@@ -183,10 +183,18 @@ def assert_not_an_error_page(page) -> None:
     # "You need additional access" is the console's permission-denied page. It
     # renders inside the normal chrome with a plausible heading and a roles
     # table, so it photographs like a real view. Week 13 saved one as a figure.
+    # "Permission denied. Review your IAM permissions" is Logs Explorer's
+    # wording, and it is NOT the same string as the console's "You need
+    # additional access" above. Week 18 captured a Logs Explorer page carrying
+    # it, over "0 results", with "Select a project" in the header - the capture
+    # saved cleanly because none of the markers then listed matched. A guard
+    # that knows one service's phrasing for refused and not another's is a
+    # guard against one service.
     for marker in ("URL not found", "We couldn't find what you were looking for",
                    "You don't have permission", "Error 404",
                    "You need additional access", "Missing or blocked permissions",
                    "Data could not be loaded",
+                   "Permission denied", "Failed to load default log scope",
                    "Requested constraint not found", "not found"):
         if marker in body:
             raise SystemExit(f"refusing to save: page shows {marker!r} — {page.url}")
@@ -505,6 +513,11 @@ def main() -> None:
     ap.add_argument("--width", type=int, default=1400)
     ap.add_argument("--goto-timeout", type=int, default=60000)
     ap.add_argument("--full-page", action="store_true")
+    ap.add_argument("--reuse-tab", action="store_true",
+                    help="Capture in a console tab that is already open and "
+                         "signed in, instead of opening a new one. Some "
+                         "console surfaces refuse a fresh tab even with the "
+                         "same cookies.")
     ap.add_argument(
         "--scroll-px",
         type=int,

@@ -1,0 +1,11 @@
+# captured 2026-12-22T20:47:49Z
+# Terraform cannot turn VPC Flow Logs OFF on a subnet.
+
+$ terraform plan -var enable_flow_logs=false     # the log_config block is now absent
+No changes. Your infrastructure matches the configuration.
+and found no differences, so no changes are needed.
+
+$ gcloud compute networks subnets describe wk18-observed --format='yaml(enableFlowLogs,logConfig.enable)'
+enableFlowLogs: true
+logConfig:
+  enable: true

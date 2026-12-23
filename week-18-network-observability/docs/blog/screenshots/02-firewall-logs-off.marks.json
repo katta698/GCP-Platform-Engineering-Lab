@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Logs: Off. A second switch, on a different object from the subnet's, and nothing turns it on for you.",
+    "The rule is enforcing. Deny is what it does; recording that it did is a separate decision.",
+    "Insights: None. The console has nothing to say about a rule it is not watching."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        672,
+        410
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 2,
+      "at": [
+        684,
+        978
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 3,
+      "at": [
+        686,
+        1842
+      ],
+      "arrow": "above"
+    }
+  ]
+}

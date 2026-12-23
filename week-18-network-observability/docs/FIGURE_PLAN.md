@@ -36,11 +36,11 @@ reason.
 
 | # | File | Method | Shows | Stated check |
 | --- | --- | --- | --- | --- |
-| 01 | `01-subnet-logs-off.png` | console | subnet details, **VPC flow logs: Off** | **perishable** — the default nobody chose |
+| 01 | `01-no-flow-logs.png` | console | the VPC Flow Logs page: both scopes, **no configurations at all** | **perishable** — the default nobody chose |
 | 02 | `02-firewall-logs-off.png` | console | the deny rule, **Logs: Off** | **perishable** — the second switch, also off |
 | 03 | `03-traffic-before.png` | terminal | allowed port succeeds, denied port times out | the behaviour both logs will be asked about |
 | 04 | `04-logs-empty.png` | console | Logs Explorer, the flow query, **no entries** | **perishable** — the question is unanswerable before stage 2 |
-| 05 | `05-flow-log-form.png` | console | subnet flow-log form: aggregation interval, sampling rate, metadata | the three choices, and what each defaults to |
+| ~~05~~ | ~~`05-flow-log-form.png`~~ | - | the console no longer offers flow logs on the subnet form, and its own wizard is an in-page panel the tooling cannot open | retired; see UNUSED.txt |
 | 06 | `06-hcp-apply.png` | HCP Terraform | the run list for this week's applies | the deploy that produced everything from 07 on |
 | 07 | `07-subnet-logs-on.png` | console | subnet details, flow logs **On**, with the sampling rate it actually got | read the value, never quote it |
 | 08 | `08-traffic-after.png` | terminal | the same two connections, unchanged | the traffic is the control; only the logging changed |
@@ -135,3 +135,30 @@ of stage 3.
 - **The Terraform.** It builds the environment and a reader can run it
   unchanged; it is not what the lab teaches. Linked, not screenshotted.
 - **The VM list.** Nothing in this week turns on which machines exist.
+
+
+## Correction, 2026-12-22 — slot 01 was pointed at the wrong screen
+
+The plan asked for the **subnet details page** showing "VPC flow logs: Off".
+Captured at stage 1, that page does not show a flow-logs field **at all** when
+logging is off - it lists network, region, IP range, gateway, Private Google
+Access, Hybrid Subnets and tags, and stops. There is nothing to put a callout
+on, and a caption claiming the screen says "Off" would have been describing a
+row that is not there.
+
+The dedicated **VPC Flow Logs** page is the honest screen for this slot, and a
+better one. It shows the whole hierarchy the feature can attach to -
+organization, VPC network, subnet, VLAN attachment, Cloud VPN tunnel - and two
+empty tables, one for organization-level configurations and one for
+project-level. Nothing anywhere is logging.
+
+It also shows, in the UI, the thing the provider schema implied: the
+project-level section has separate tabs for **Subnets** and **Subnets (Compute
+Engine API)**. Google surfaces the two configuration paths as different places,
+which is worth a figure in its own right at stage 2 - the configuration this
+week creates appears under the Compute Engine tab, not the one the
+documentation steers you to.
+
+Renamed `01-subnet-logs-off.png` -> `01-no-flow-logs.png`. The old name was
+never captured, so no number is retired; the slot simply points somewhere
+else.

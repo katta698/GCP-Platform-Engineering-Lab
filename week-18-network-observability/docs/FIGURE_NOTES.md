@@ -8,11 +8,11 @@ Written with the plan, before capture. Entries marked **[confirm at capture]**
 state a question to read off the screen rather than a claim — a note is not a
 place to assert a default nobody has looked at.
 
-## 01 — The subnet nobody switched anything on
+## 01 — Nothing anywhere is logging
 
-- **What:** the subnet details page, VPC flow logs showing Off.
-- **Why:** the week is about defaults, and this is the first of the three that are all off.
-- **Worth knowing:** perishable. Once flow logs are on there is no console view of a subnet without them, and a figure of this state could only be staged. **[confirm at capture]** whether the page words it "Off" or "Disabled", and whether the sampling rate is shown at all when logging is off.
+- **What:** the VPC Flow Logs page: the hierarchy the feature can attach to, and two empty configuration tables.
+- **Why:** the week is about defaults, and this is the first of three switches that are all off.
+- **Worth knowing:** confirmed at capture — the subnet details page does not show a flow-logs field **at all** when logging is off, so "Off" is not something the console says anywhere. The setting is absent rather than displayed. This page also separates **Subnets** from **Subnets (Compute Engine API)** as different tabs, which is the first visible sign that one feature has two configuration paths.
 
 ## 02 — The second switch, also off
 
@@ -32,11 +32,12 @@ place to assert a default nobody has looked at.
 - **Why:** this is the state a team is in when the ticket arrives.
 - **Worth knowing:** perishable, and the most important before-state in the week. Compare it directly with slot 10 — same query, same traffic, different switch. An empty result here is not "nothing happened"; it is "nothing was recorded".
 
-## 05 — The three choices on the flow-log form
+## 05 — RETIRED
 
-- **What:** the subnet's flow-log configuration: aggregation interval, sampling rate, metadata.
-- **Why:** each is a real decision with a cost and a fidelity consequence, and the form is where a reader meets them.
-- **Worth knowing:** **[confirm at capture]** what the form offers as the default sampling rate. The documentation is inconsistent — one page says the Network Management API keeps 100% by default, another gives 0.5 — which is exactly why this is read off the screen. Also read off: whether metadata defaults to all, and what intervals are offered.
+Retired 2026-12-22. The subnet edit form no longer carries a flow-logs section,
+and the console's own "Add VPC Flow Logs configuration" wizard is an in-page
+panel the capture tooling cannot open — the same limitation that cost Week 16
+three slots. Reason and substitute recorded in `docs/UNUSED.txt`.
 
 ## 06 — The applies that built this
 

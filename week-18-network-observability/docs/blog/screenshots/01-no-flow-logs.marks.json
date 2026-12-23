@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "No organization-level configuration. Nothing above this project is logging flows either.",
+    "No project-level configuration. A subnet created a moment ago records nothing, and the console never asked.",
+    "Subnets and Subnets (Compute Engine API) are different tabs. One feature, two configuration paths, filed separately - and only the second is reachable from Terraform."
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        938,
+        1240
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 2,
+      "at": [
+        717,
+        1680
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 3,
+      "at": [
+        1944,
+        1472
+      ],
+      "arrow": "above"
+    }
+  ]
+}
